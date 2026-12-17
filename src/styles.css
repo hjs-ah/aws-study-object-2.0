@@ -1,13 +1,6 @@
+/* Colors, fonts and radii come from design-system/aws-study-object-v2/tokens.css.
+   Light is the default; add data-theme="dark" on <html> for the dark grey theme. */
 :root {
-  --bg: #0b0d12;
-  --surface: #12151c;
-  --surface-2: #181c25;
-  --border: rgba(255, 255, 255, 0.09);
-  --text: #eceef3;
-  --muted: #9097a8;
-  --accent: #5b9cf6;
-  --accent-dim: rgba(91, 156, 246, 0.14);
-  --font: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
 }
 
@@ -23,9 +16,9 @@ body,
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font);
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-body);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
@@ -44,18 +37,26 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--color-ring);
   outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .skip {
   position: absolute;
   left: -999px;
   top: 8px;
-  background: var(--accent);
-  color: #06101f;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   padding: 8px 14px;
-  border-radius: 8px;
   z-index: 10;
 }
 .skip:focus {
@@ -88,6 +89,59 @@ button {
   animation-delay: 0.2s;
 }
 
+/* ── Loader: the word plays once before the thumbnails ──── */
+.loader {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  background: var(--color-background);
+}
+.loader__word {
+  font-weight: 800;
+  font-size: clamp(2.2rem, 7vw, 4.5rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.loader__word span {
+  display: inline-block;
+  animation: blurIn 0.7s var(--ease) both;
+  animation-delay: calc(var(--i) * 60ms);
+}
+.loader__bar {
+  width: 120px;
+  height: 2px;
+  background: var(--color-border);
+  overflow: hidden;
+}
+.loader__bar::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  transform-origin: left;
+  animation: barFill 1.2s var(--ease) both;
+}
+@keyframes barFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.loader--out {
+  animation: fadeOut 0.4s var(--ease) forwards;
+}
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+
 /* ── Layout ─────────────────────────────────────────────── */
 .page {
   min-height: 100%;
@@ -103,31 +157,35 @@ button {
   max-width: 640px;
 }
 .eyebrow {
-  color: var(--accent);
+  color: var(--color-primary-soft);
   font-size: 0.8rem;
+  font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 .hero h1 {
-  font-size: clamp(2.4rem, 6vw, 3.6rem);
-  font-weight: 600;
-  margin: 8px 0 12px;
+  font-size: clamp(2.6rem, 6vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin: 10px 0 14px;
 }
 .lede {
-  color: var(--muted);
+  color: var(--color-muted-foreground);
   font-size: 1.05rem;
 }
 
 /* ── Navigation: centered, slides to the top when a version opens ── */
 .nav {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 6px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: rgba(18, 21, 28, 0.72);
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-ui);
+  background: color-mix(in srgb, var(--color-card) 75%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   transition: transform 0.7s var(--ease), margin 0.7s var(--ease);
@@ -160,32 +218,59 @@ button {
 .nav__item {
   border: 0;
   background: transparent;
-  border-radius: 999px;
-  padding: 8px 16px;
+  border-radius: var(--radius-ui);
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  color: var(--muted);
-  transition: background 0.2s, color 0.2s;
-}
-.nav__home {
-  padding: 8px 12px;
+  color: var(--color-muted-foreground);
+  transition: color 0.2s;
 }
 .nav__home:hover,
 .nav__item:hover {
-  color: var(--text);
-  background: var(--surface-2);
+  color: var(--color-foreground);
 }
 .nav [aria-current='page'] {
-  color: var(--text);
-  background: var(--accent-dim);
-  box-shadow: inset 0 0 0 1px rgba(91, 156, 246, 0.4);
+  color: var(--color-accent);
+  font-weight: 700;
 }
 .nav__label {
   font-weight: 600;
 }
 .nav__name {
-  font-size: 0.85rem;
+  font-size: 0.875rem;
+}
+/* Reserve the bold width so selecting an item doesn't shift its neighbours */
+.nav__label,
+.nav__name {
+  display: inline-flex;
+  flex-direction: column;
+}
+.nav__label::after,
+.nav__name::after {
+  content: attr(data-text);
+  content: attr(data-text) / '';
+  font-weight: 700;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.nav [aria-current='page'] .nav__label,
+.nav [aria-current='page'] .nav__name {
+  font-weight: 700;
+}
+.nav__underline {
+  position: absolute;
+  left: 0;
+  bottom: 4px;
+  width: 1px;
+  height: 2px;
+  background: var(--color-accent);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease);
 }
 
 /* ── Thumbnails ─────────────────────────────────────────── */
@@ -205,24 +290,23 @@ button {
   flex-direction: column;
   gap: 12px;
   padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: var(--surface);
-  transition: transform 0.35s var(--ease), border-color 0.35s, background 0.35s;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-ui);
+  background: var(--color-card);
+  transition: transform 0.35s var(--ease), border-color 0.35s;
 }
 .thumb:hover {
   transform: translateY(-4px);
-  border-color: rgba(91, 156, 246, 0.45);
-  background: var(--surface-2);
+  border-color: var(--color-primary-soft);
 }
 .thumb__frame {
   position: relative;
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: 12px;
-  background: var(--bg);
-  border: 1px solid var(--border);
+  border-radius: var(--radius-ui);
+  background: var(--color-muted);
+  border: 1px solid var(--color-border);
 }
 .thumb__iframe {
   position: absolute;
@@ -240,8 +324,8 @@ button {
   display: grid;
   place-items: center;
   font-size: 3rem;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.14);
+  font-weight: 800;
+  color: var(--color-border-strong);
 }
 .thumb__meta {
   display: flex;
@@ -250,21 +334,21 @@ button {
   gap: 10px;
 }
 .thumb__title {
-  font-weight: 500;
+  font-weight: 600;
 }
 .thumb__tag {
-  color: var(--muted);
+  color: var(--color-muted-foreground);
   font-size: 0.9rem;
 }
 
 .chip {
   display: inline-block;
   padding: 2px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-ui);
   font-size: 0.75rem;
-  color: var(--accent);
-  background: var(--accent-dim);
-  border: 1px solid rgba(91, 156, 246, 0.3);
+  font-weight: 600;
+  color: var(--color-on-secondary);
+  background: var(--color-secondary);
   white-space: nowrap;
 }
 .chips {
@@ -287,52 +371,57 @@ button {
   margin-bottom: 16px;
 }
 .stage__head h1 {
-  font-size: 1.4rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 .tabs {
   display: inline-flex;
-  padding: 4px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  gap: 4px;
+  border-bottom: 1px solid var(--color-border);
 }
 .tabs button {
   border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
   background: transparent;
-  padding: 6px 16px;
-  border-radius: 999px;
-  color: var(--muted);
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-ui);
+  color: var(--color-muted-foreground);
+}
+.tabs button:hover {
+  color: var(--color-foreground);
 }
 .tabs button[aria-selected='true'] {
-  background: var(--accent-dim);
-  color: var(--text);
+  color: var(--color-primary-soft);
+  border-bottom-color: var(--color-primary-soft);
+  font-weight: 700;
 }
 
 .frame {
-  border: 1px solid var(--border);
-  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-ui);
   overflow: hidden;
-  background: var(--surface);
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+  background: var(--color-card);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.12);
 }
 .frame__bar {
   display: flex;
   align-items: center;
   gap: 7px;
   padding: 10px 14px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-2);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-muted);
 }
 .dot {
   width: 10px;
   height: 10px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--color-border-strong);
 }
 .frame__url {
   margin-left: 10px;
-  color: var(--muted);
+  color: var(--color-muted-foreground);
   font-size: 0.8rem;
 }
 .frame__body {
@@ -340,7 +429,7 @@ button {
   width: 100%;
   height: min(72vh, 780px);
   border: 0;
-  background: var(--bg);
+  background: var(--color-background);
 }
 .frame__empty {
   display: grid;
@@ -350,11 +439,11 @@ button {
 }
 .frame__big {
   font-size: 4rem;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.14);
+  font-weight: 800;
+  color: var(--color-border-strong);
 }
 .muted {
-  color: var(--muted);
+  color: var(--color-muted-foreground);
 }
 
 /* ── The Plan ───────────────────────────────────────────── */
@@ -366,7 +455,7 @@ button {
 }
 .plan h2 {
   font-size: 1.6rem;
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 18px;
 }
 .plan section {
@@ -376,7 +465,7 @@ button {
   font-size: 0.8rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--color-primary-soft);
   margin-bottom: 8px;
 }
 .plan ul {
@@ -385,10 +474,11 @@ button {
 }
 .draft-banner {
   padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px dashed rgba(245, 158, 11, 0.5);
-  color: #f5b53d;
-  background: rgba(245, 158, 11, 0.08);
+  border-radius: var(--radius-ui);
+  border: 1px dashed var(--color-warning);
+  border-left: 4px solid var(--color-warning);
+  color: var(--color-foreground);
+  background: var(--color-card);
   margin-bottom: 18px;
   font-size: 0.9rem;
 }

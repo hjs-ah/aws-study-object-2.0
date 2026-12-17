@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { VERSIONS } from './versions.js'
 
 function HomeIcon() {
@@ -14,9 +14,44 @@ function HomeIcon() {
   )
 }
 
-function Nav({ active, onSelect, onHome }) {
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+function Loader({ leaving }) {
   return (
-    <nav className={`nav ${active ? 'nav--top' : 'nav--center'}`} aria-label="Versions">
+    <div className={`loader ${leaving ? 'loader--out' : ''}`} role="status">
+      <span className="sr-only">Loading AWS Study</span>
+      <p className="loader__word" aria-hidden="true">
+        {[...'AWS STUDY'].map((ch, i) => (
+          <span key={i} style={{ '--i': i }}>
+            {ch === ' ' ? '\u00a0' : ch}
+          </span>
+        ))}
+      </p>
+      <span className="loader__bar" aria-hidden="true" />
+    </div>
+  )
+}
+
+function Nav({ active, onSelect, onHome }) {
+  const navRef = useRef(null)
+  const barRef = useRef(null)
+
+  // Slide the underline under whichever item is current, and keep it there on resize or font load
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    const place = () => {
+      const cur = nav.querySelector('[aria-current="page"]')
+      if (cur) barRef.current.style.transform = `translateX(${cur.offsetLeft + 12}px) scaleX(${cur.offsetWidth - 24})`
+    }
+    place()
+    const ro = new ResizeObserver(place)
+    ro.observe(nav)
+    document.fonts?.ready.then(place)
+    return () => ro.disconnect()
+  }, [active])
+
+  return (
+    <nav ref={navRef} className={`nav ${active ? 'nav--top' : 'nav--center'}`} aria-label="Versions">
       <button
         type="button"
         className="nav__home"
@@ -34,10 +69,15 @@ function Nav({ active, onSelect, onHome }) {
           onClick={() => onSelect(v.id)}
           aria-current={active === v.id ? 'page' : undefined}
         >
-          <span className="nav__label">{v.label}</span>
-          <span className="nav__name">{v.name}</span>
+          <span className="nav__label" data-text={v.label}>
+            {v.label}
+          </span>
+          <span className="nav__name" data-text={v.name}>
+            {v.name}
+          </span>
         </button>
       ))}
+      <span ref={barRef} className="nav__underline" aria-hidden="true" />
     </nav>
   )
 }
@@ -144,6 +184,18 @@ function Plan({ version }) {
 export default function App() {
   const [active, setActive] = useState(null)
   const [view, setView] = useState('build')
+  // Intro word plays once, then the thumbnails blur in. Skipped under reduced motion.
+  const [intro, setIntro] = useState(() => (reduceMotion() ? 'done' : 'in'))
+
+  useEffect(() => {
+    if (intro === 'done') return
+    const out = setTimeout(() => setIntro('out'), 1400)
+    const done = setTimeout(() => setIntro('done'), 1800)
+    return () => {
+      clearTimeout(out)
+      clearTimeout(done)
+    }
+  }, [])
 
   // Keep the address in step so a version can be linked to: #v1, #v2, #v3
   useEffect(() => {
@@ -166,6 +218,8 @@ export default function App() {
   }
 
   const version = VERSIONS.find((v) => v.id === active)
+
+  if (intro !== 'done') return <Loader leaving={intro === 'out'} />
 
   return (
     <div className={`page ${active ? 'page--open' : 'page--home'}`}>
