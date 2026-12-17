@@ -2,27 +2,28 @@
 /* Edit tokens.json first, then mirror here */
 
 :root {
-  --color-primary: #1E293B;
+  --color-primary: #6F4E37;
   --color-on-primary: #FFFFFF;
-  --color-secondary: #334155;
-  --color-on-secondary: #FFFFFF;
-  --color-accent: #60A5FA;
-  --color-on-accent: #0F172A;
-  --color-background: #0F172A;
-  --color-foreground: #F8FAFC;
-  --color-card: #1B2336;
-  --color-card-foreground: #F8FAFC;
-  --color-muted: #272F42;
-  --color-muted-foreground: #94A3B8;
-  --color-border: #475569;
+  --color-primary-soft: #C9A27E;
+  --color-secondary: #3E2C20;
+  --color-on-secondary: #F5F5F5;
+  --color-accent: #F08A24;
+  --color-on-accent: #141414;
+  --color-background: #141414;
+  --color-foreground: #F5F5F5;
+  --color-card: #1F1F1F;
+  --color-card-foreground: #F5F5F5;
+  --color-muted: #2B2B2B;
+  --color-muted-foreground: #A3A3A3;
+  --color-border: #3A3A3A;
+  --color-border-strong: #737373;
   --color-destructive: #F87171;
-  --color-on-destructive: #0F172A;
-  --color-ring: #FFFFFF;
-  --color-border-strong: #64748B;
+  --color-on-destructive: #141414;
   --color-success: #22C55E;
-  --color-on-success: #0F172A;
-  --color-warning: #FBBF24;
-  --color-on-warning: #0F172A;
+  --color-on-success: #141414;
+  --color-warning: #FACC15;
+  --color-on-warning: #141414;
+  --color-ring: #FFFFFF;
   --font-heading: "IBM Plex Sans", system-ui, sans-serif;
   --font-body: "IBM Plex Sans", system-ui, sans-serif;
 }

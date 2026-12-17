@@ -6,8 +6,8 @@
 **Product:** Interactive AWS architecture practice tool. User picks an MVP scenario → places service nodes on a canvas → gets a verdict with explanations.
 **Generated:** 2026-12-17 by ui-ux-pro-max (`"developer education presentation dark" --design-system --variance 3 --motion 5`), then edited by hand. Edits are listed under *Deviations from generator*.
 **Stack:** React 18 + Vite, plain CSS (`src/styles.css`). No GSAP, no Tailwind.
-**Token files:** `tokens.json` (W3C DTCG, source of truth) and `tokens.css` (`:root` mirror). **Preview:** `preview.html`.
-**Style:** Minimalism & Swiss Style, dark. Centered, spacious, one accent, strong type hierarchy.
+**Token files:** `tokens.json` (W3C DTCG, source of truth) and `tokens.css` (`:root` mirror). **Preview:** `preview.html`, rebuilt with `python3 design-system/aws-study-object-v2/build_preview.py design-system/aws-study-object-v2` after any token change.
+**Style:** Minimalism & Swiss Style, dark. Centered, spacious, greyscale with brown as the brand color and orange as a rare highlight, strong type hierarchy.
 
 ---
 
@@ -16,9 +16,11 @@
 | Generator said | Master says | Why |
 |---|---|---|
 | Heading font JetBrains Mono | IBM Plex Sans everywhere | Requirement: sans-serif type |
-| Accent/CTA `#22C55E` (green) | Accent `#60A5FA` (blue); green = `--color-success` only | Green must mean "pass" in verdicts; a green CTA would blur that. Blue also matches the v1 scaffold accent `#5b9cf6` |
-| Destructive `#EF4444` on black | `#F87171` on `#0F172A` | Readable as *text* on dark surfaces (6.45:1 on bg), not only as a fill |
-| Border `#475569` for everything | Add `--color-border-strong` `#64748B` for interactive edges | `#475569` is 2.36:1 on bg, below the WCAG 1.4.11 3:1 minimum for control boundaries |
+| Slate-blue neutrals, green CTA | Greyscale neutrals, **brown primary (dominant)**, **orange accent (sparing)** | Owner direction (2026-12-17). Green stays only as verdict "pass" |
+| Destructive `#EF4444` on black | `#F87171` on `#141414` | Readable as *text* on dark surfaces, not only as a fill |
+| Warning amber | Warning yellow `#FACC15` | Amber sat too close to the orange accent |
+| One border for everything | `--color-border` (decorative) + `--color-border-strong` `#737373` for interactive edges | Control boundaries need 3:1 (WCAG 1.4.11) |
+| — | Add `--color-primary-soft` `#C9A27E` (tan) | Brown fill is 2.47:1 on bg, so brown *lines, icons and text* use the tan tint instead |
 | GSAP stagger, `back.out` | CSS keyframes (see Motion) | GSAP not installed; overshoot reads sloppy on a diagram tool |
 | "FAQ/Documentation Landing" pattern | Home → Framed View → Verdict flow (below) | Generator pattern didn't fit an interactive tool |
 | White modal, light input border | Dark surfaces (below) | Generator specs were light-mode leftovers |
@@ -29,22 +31,46 @@
 
 | Role | Hex | Variable | Use |
 |---|---|---|---|
-| Background | `#0F172A` | `--color-background` | Page / stage |
-| Foreground | `#F8FAFC` | `--color-foreground` | Body text (17.1:1) |
-| Card | `#1B2336` | `--color-card` | Thumbnails, panels, framed view |
-| Muted | `#272F42` | `--color-muted` | Hover fills, canvas grid |
-| Muted Foreground | `#94A3B8` | `--color-muted-foreground` | Secondary text (6.1:1 on card) |
-| Primary | `#1E293B` | `--color-primary` | Nav pill, toolbars |
-| Secondary | `#334155` | `--color-secondary` | Secondary buttons |
-| Accent | `#60A5FA` | `--color-accent` | Links, primary action, selection, current nav item (7.0:1) |
-| On Accent | `#0F172A` | `--color-on-accent` | Text on accent fill |
-| Success | `#22C55E` | `--color-success` | Verdict "pass", correct edge (7.8:1) |
-| Warning | `#FBBF24` | `--color-warning` | Verdict "works, but…", cost/latency notes |
-| Destructive | `#F87171` | `--color-destructive` | Verdict "fail", invalid connection, delete (6.45:1) |
-| Border | `#475569` | `--color-border` | Decorative dividers only |
-| Border Strong | `#64748B` | `--color-border-strong` | Inputs, canvas node outlines, any control edge (3.75:1) |
-| Ring | `#FFFFFF` | `--color-ring` | Focus ring (17.9:1) |
+**Greyscale neutrals**
 
+| Role | Hex | Variable | Use |
+|---|---|---|---|
+| Background | `#141414` | `--color-background` | Page / stage |
+| Foreground | `#F5F5F5` | `--color-foreground` | Body text (16.9:1) |
+| Card | `#1F1F1F` | `--color-card` | Thumbnails, panels, framed view |
+| Muted | `#2B2B2B` | `--color-muted` | Hover fills, canvas grid |
+| Muted Foreground | `#A3A3A3` | `--color-muted-foreground` | Secondary text (6.5:1 on card) |
+| Border | `#3A3A3A` | `--color-border` | Decorative dividers only |
+| Border Strong | `#737373` | `--color-border-strong` | Inputs, canvas node outlines, any control edge (3.9:1) |
+| Ring | `#FFFFFF` | `--color-ring` | Focus ring (18.4:1) |
+
+**Brown (primary, the dominant brand color)**
+
+| Role | Hex | Variable | Use |
+|---|---|---|---|
+| Primary | `#6F4E37` | `--color-primary` | Nav pill, current nav item, primary buttons, Home icon fill, verdict panel header |
+| On Primary | `#FFFFFF` | `--color-on-primary` | Text on brown (7.4:1) |
+| Primary Soft | `#C9A27E` | `--color-primary-soft` | Brown *strokes, icons and text* on dark: eyebrows, links, thumbnail hover border, node icons (7.9:1 on bg) |
+| Secondary | `#3E2C20` | `--color-secondary` | Secondary buttons, palette panel, framed-view toolbar |
+| On Secondary | `#F5F5F5` | `--color-on-secondary` | Text on dark brown (12.2:1) |
+
+**Orange (accent, sparing)**
+
+| Role | Hex | Variable | Use |
+|---|---|---|---|
+| Accent | `#F08A24` | `--color-accent` | The one key action per screen ("Check answer", "Start"), selected node outline, present-mode step counter (7.3:1 on bg) |
+| On Accent | `#141414` | `--color-on-accent` | Text on orange (7.3:1) |
+
+**Verdict / status** (meaning only, never decoration)
+
+| Role | Hex | Variable | Use |
+|---|---|---|---|
+| Success | `#22C55E` | `--color-success` | Verdict "pass", correct edge (8.1:1) |
+| Warning | `#FACC15` | `--color-warning` | Verdict "works, with issues" (10.8:1 on card) |
+| Destructive | `#F87171` | `--color-destructive` | Verdict "fail", invalid connection, delete (6.0:1 on card) |
+
+**Proportion:** roughly 80% greyscale, 15% brown, 5% orange. If orange appears more than once or twice in a view, demote the extras to brown.
+**Do not put orange on brown** (2.97:1). Put orange on the greyscale surfaces.
 **Rule:** color never carries meaning alone. Every verdict state also has an icon and a word (see Verdict).
 
 ## Typography
@@ -105,7 +131,7 @@ Matches the v1 scaffold so v2 feels continuous.
 ### 1. Centered navigation (blur-in) → top bar
 - **Home state:** a pill nav centered horizontally and vertically above the thumbnails. `background: color-mix(in srgb, var(--color-primary) 70%, transparent)`, `backdrop-filter: blur(12px)`, 1px `--color-border`, `--radius-pill`. Blurs in with `--dur-enter`, 250ms after the title.
 - **Framed state:** the same element slides to the top center (`transform`, `--dur-stage`). Do not unmount and remount it, so focus and screen-reader context are kept.
-- Items: **Home icon** first, then scenarios or sections. Current item gets `aria-current="page"`, an accent-dim fill, and foreground text (not color alone; also weight 600).
+- Items: **Home icon** first, then scenarios or sections. Current item gets `aria-current="page"`, `--color-primary` (brown) fill and `--color-on-primary` text, plus weight 600 (not color alone).
 - `<nav aria-label="Primary">`. Provide `scroll-padding-top` equal to the nav height in framed state so focused content is never hidden under it.
 
 ### 2. Home icon
@@ -113,18 +139,18 @@ Matches the v1 scaffold so v2 feels continuous.
 - Visible in every state. Its action is the same as `Escape` in a framed view.
 
 ### 3. Thumbnails → framed view
-- **Thumbnail:** `--color-card`, `--radius-lg`, 16:10 preview of the scenario's reference diagram, title (`--text-h2`), one-line goal, difficulty badge (text, not color only). Whole card is one `<a>`/`<button>`. Hover lifts with `translateY(-2px)` and `--color-border-strong`. No scale, so nothing shifts layout.
+- **Thumbnail:** `--color-card`, `--radius-lg`, 16:10 preview of the scenario's reference diagram, title (`--text-h2`), one-line goal, difficulty badge (text, not color only). Whole card is one `<a>`/`<button>`. Hover lifts with `translateY(-2px)` and a `--color-primary-soft` border; eyebrow/category text in `--color-primary-soft`. No scale, so nothing shifts layout.
 - **Open:** the thumbnail expands into a framed view (FLIP: measure the thumbnail rect and animate `transform` to the frame rect). Frame is `--color-card`, `--radius-lg`, `--shadow-frame`, inset `--space-xl` from the viewport (`--space-md` under 768px), with the stage dimmed behind it.
 - Each framed view has a URL (`#/scenario/<id>`). Back button and deep links must work.
 - **Close:** Home icon, `Escape`, or browser Back. Focus returns to the thumbnail that opened it.
 
 ### 4. Presentation feel
 - One idea per screen: a framed view shows a scenario, the canvas, or the verdict, never all three crammed together.
-- Large display type, generous `--space-3xl` margins, a single accent, no decorative gradients or glows.
+- Large display type, generous `--space-3xl` margins, brown as the recurring brand color, orange only for the single key action, no decorative gradients or glows.
 - **Present mode** (`P` key or a button): hides the palette and chrome, scales the canvas to fit, and steps through verdict explanations with ←/→ like slides. Show a visible "1 / 5" step counter.
 
 ### 5. Canvas (node placement)
-- Nodes: `--color-card` fill, 1.5px `--color-border-strong` outline, AWS service icon + text label (always show the label). Selected: 2px `--color-accent` outline. Invalid: `--color-destructive` dashed outline plus a ⚠ SVG icon.
+- Nodes: `--color-card` fill, 1.5px `--color-border-strong` outline, AWS service icon + text label (always show the label). Selected: 2px `--color-accent` (orange) outline. Node service icons in `--color-primary-soft`. Invalid: `--color-destructive` dashed outline plus a ⚠ SVG icon.
 - Edges: 1.5px `--color-muted-foreground`; correct after verdict = `--color-success` solid; wrong = `--color-destructive` dashed (pattern differs, not only color).
 - Background grid dots in `--color-muted`.
 - **Every drag has a non-drag alternative (WCAG 2.5.7):** select a palette item then press Enter/click on the canvas to place it; arrow keys move a selected node (Shift = 10× step); "Connect to…" menu on a node creates edges; Delete/Backspace removes.
@@ -139,16 +165,18 @@ Matches the v1 scaffold so v2 feels continuous.
 ## Component specs
 
 ```css
-.btn-primary   { background: var(--color-accent); color: var(--color-on-accent); padding: 12px 24px; min-height: 44px; border-radius: var(--radius-sm); font-weight: 600; transition: background var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); cursor: pointer; }
-.btn-primary:hover  { background: color-mix(in srgb, var(--color-accent) 85%, white); }
+.btn-primary   { background: var(--color-primary); color: var(--color-on-primary); padding: 12px 24px; min-height: 44px; border-radius: var(--radius-sm); font-weight: 600; transition: background var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); cursor: pointer; }
+.btn-primary:hover  { background: color-mix(in srgb, var(--color-primary) 85%, white); }
 .btn-primary:active { transform: translateY(1px); }
 .btn-secondary { background: var(--color-secondary); color: var(--color-on-secondary); border: 1px solid var(--color-border-strong); /* same box as primary */ }
+.btn-accent    { background: var(--color-accent); color: var(--color-on-accent); /* same box as primary; max one per view */ }
+.link          { color: var(--color-primary-soft); text-decoration: underline; text-underline-offset: 3px; }
 
 .card  { background: var(--color-card); color: var(--color-card-foreground); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-lg); }
 
 .input { background: var(--color-background); color: var(--color-foreground); border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); padding: 12px 16px; font-size: 16px; }
 
-.frame-backdrop { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(6px); }
+.frame-backdrop { background: rgba(20, 20, 20, 0.7); backdrop-filter: blur(6px); }
 .frame { background: var(--color-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-frame); }
 
 :focus-visible { outline: 2px solid var(--color-ring); outline-offset: 3px; border-radius: inherit; }
@@ -161,15 +189,25 @@ Matches the v1 scaffold so v2 feels continuous.
 ### Contrast (measured)
 | Pair | Ratio | Need |
 |---|---|---|
-| Foreground / Background | 17.1:1 | 4.5 |
-| Muted fg / Card | 6.1:1 | 4.5 |
-| Accent / Background | 7.0:1 | 4.5 |
-| On-accent / Accent | 7.0:1 | 4.5 |
-| Success / Background | 7.8:1 | 4.5 |
-| Warning / Card | 9.4:1 | 4.5 |
-| Destructive / Card | 5.7:1 | 4.5 |
-| Border-strong / Background | 3.75:1 | 3 (UI) |
-| Focus ring / Background | 17.9:1 | 3 (UI) |
+| Foreground / Background | 16.9:1 | 4.5 |
+| Muted fg / Card | 6.5:1 | 4.5 |
+| Muted fg / Muted | 5.6:1 | 4.5 |
+| On-primary / Primary (brown) | 7.4:1 | 4.5 |
+| Primary-soft (tan) / Background | 7.9:1 | 4.5 |
+| Primary-soft (tan) / Card | 7.0:1 | 4.5 |
+| On-secondary / Secondary | 12.2:1 | 4.5 |
+| Accent (orange) / Background | 7.3:1 | 4.5 |
+| On-accent / Accent | 7.3:1 | 4.5 |
+| Success / Background | 8.1:1 | 4.5 |
+| Warning / Card | 10.8:1 | 4.5 |
+| Destructive / Card | 6.0:1 | 4.5 |
+| On-destructive / Destructive | 6.7:1 | 4.5 |
+| Border-strong / Background | 3.9:1 | 3 (UI) |
+| Border-strong / Card | 3.5:1 | 3 (UI) |
+| Focus ring / Background | 18.4:1 | 3 (UI) |
+| Focus ring / Primary | 7.4:1 | 3 (UI) |
+
+**Known failures (do not use):** brown `#6F4E37` as a stroke or text on bg (2.47:1); orange on brown (2.97:1). Brown fills are fine because their label carries the contrast.
 
 New colors must be measured and added to this table before use.
 
@@ -206,6 +244,8 @@ No keyboard traps outside modal layers. Single-key shortcuts (`P`) are off while
 
 ## Anti-patterns (do not use)
 - Light mode as default; gradient text, glows, purple "AI" gradients
+- Cool or blue-tinted greys. Neutrals are pure greyscale
+- Orange on brown; more than one or two orange elements per view
 - Emojis as icons. Use SVG (Lucide for UI, official AWS Architecture Icons for services)
 - Color as the only signal for verdict, edge, or node state
 - Drag as the only way to place, move, or connect
