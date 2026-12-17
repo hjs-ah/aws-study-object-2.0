@@ -1,0 +1,62 @@
+// Content for the three versions. Anything marked draft: true is a placeholder
+// and is listed in FILLER-REGISTER.md. Clear it before sharing the site.
+
+export const VERSIONS = [
+  {
+    id: 'v1',
+    label: 'v1',
+    name: 'Fully prompted',
+    status: 'Live',
+    url: 'https://aws-study-object.vercel.app/',
+    tagline: 'What prompting alone produced.',
+    shows: ['Prompting', 'Rapid prototyping', 'Content modeling'],
+    plan: {
+      draft: true,
+      mindset:
+        'Draft: how v1 started, what the goal was, and what prompting alone could and could not do.',
+      steps: [
+        'Draft: the prompts and decisions that shaped the question bank and the study modes.',
+        'Draft: how the ask bar and the score engine came together.',
+      ],
+      outcome: 'Draft: what v1 proved, and the gaps that v2 sets out to close.',
+    },
+  },
+  {
+    id: 'v2',
+    label: 'v2',
+    name: 'Skills-built',
+    status: 'In progress',
+    url: null,
+    tagline: 'Pick a scenario, place the nodes, get a verdict.',
+    shows: ['Front-end design', 'Interaction design', 'Assessment design'],
+    plan: {
+      draft: true,
+      mindset:
+        'Draft: why the second version moves from prompting to reusable skills and a Figma-led design process.',
+      steps: [
+        'Draft: Figma wireframes first, then the build.',
+        'Draft: the scenario format and the grader.',
+      ],
+      outcome: 'Draft: what changed between v1 and v2, and what the skills made repeatable.',
+    },
+  },
+  {
+    id: 'v3',
+    label: 'v3',
+    name: 'SCORM and evaluation',
+    status: 'Planned',
+    url: null,
+    tagline: 'A standards-compliant, accessible module with a survey and a knowledge check.',
+    shows: ['SCORM', 'Accessibility', 'Learning evaluation'],
+    plan: {
+      draft: true,
+      mindset:
+        'Draft: why v3 treats the learning object as a standards-compliant module that can be measured.',
+      steps: [
+        'Draft: the storyboard, the script and the video.',
+        'Draft: the pre and post knowledge check and the survey.',
+      ],
+      outcome: 'Draft: what the module reports to an LMS, and how its results are read.',
+    },
+  },
+]

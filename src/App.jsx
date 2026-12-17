@@ -1,0 +1,228 @@
+import { useEffect, useState } from 'react'
+import { VERSIONS } from './versions.js'
+
+function HomeIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function Nav({ active, onSelect, onHome }) {
+  return (
+    <nav className={`nav ${active ? 'nav--top' : 'nav--center'}`} aria-label="Versions">
+      <button
+        type="button"
+        className="nav__home"
+        onClick={onHome}
+        aria-label="Home"
+        aria-current={active ? undefined : 'page'}
+      >
+        <HomeIcon />
+      </button>
+      {VERSIONS.map((v) => (
+        <button
+          key={v.id}
+          type="button"
+          className="nav__item"
+          onClick={() => onSelect(v.id)}
+          aria-current={active === v.id ? 'page' : undefined}
+        >
+          <span className="nav__label">{v.label}</span>
+          <span className="nav__name">{v.name}</span>
+        </button>
+      ))}
+    </nav>
+  )
+}
+
+function Thumb({ version, index, onOpen }) {
+  return (
+    <button
+      type="button"
+      className="thumb"
+      style={{ animationDelay: `${300 + index * 140}ms` }}
+      onClick={() => onOpen(version.id)}
+      aria-label={`Open ${version.label}: ${version.name}`}
+    >
+      <span className="thumb__frame">
+        {version.url ? (
+          <iframe
+            className="thumb__iframe"
+            src={version.url}
+            title=""
+            tabIndex={-1}
+            loading="lazy"
+            aria-hidden="true"
+          />
+        ) : (
+          <span className="thumb__placeholder" aria-hidden="true">
+            {version.label}
+          </span>
+        )}
+      </span>
+      <span className="thumb__meta">
+        <span className="thumb__title">
+          {version.label} · {version.name}
+        </span>
+        <span className="chip">{version.status}</span>
+      </span>
+      <span className="thumb__tag">{version.tagline}</span>
+    </button>
+  )
+}
+
+function Frame({ version }) {
+  return (
+    <div className="frame">
+      <div className="frame__bar" aria-hidden="true">
+        <span className="dot" />
+        <span className="dot" />
+        <span className="dot" />
+        <span className="frame__url">{version.url ?? `${version.label} · ${version.status}`}</span>
+      </div>
+      {version.url ? (
+        <iframe
+          className="frame__body"
+          src={version.url}
+          title={`${version.label}: ${version.name}`}
+        />
+      ) : (
+        <div className="frame__body frame__empty">
+          <p className="frame__big">{version.label}</p>
+          <p>{version.name}</p>
+          <p className="muted">{version.status}. This version is not built yet.</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Plan({ version }) {
+  const { plan } = version
+  return (
+    <article className="plan">
+      {plan.draft && (
+        <p className="draft-banner" role="note">
+          Draft text. The plan for this version has not been written yet.
+        </p>
+      )}
+      <h2>The Plan: {version.label}</h2>
+      <section>
+        <h3>The mindset</h3>
+        <p>{plan.mindset}</p>
+      </section>
+      <section>
+        <h3>What I did</h3>
+        <ul>
+          {plan.steps.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h3>What it shows</h3>
+        <p>{plan.outcome}</p>
+        <p className="chips">
+          {version.shows.map((s) => (
+            <span className="chip" key={s}>
+              {s}
+            </span>
+          ))}
+        </p>
+      </section>
+    </article>
+  )
+}
+
+export default function App() {
+  const [active, setActive] = useState(null)
+  const [view, setView] = useState('build')
+
+  // Keep the address in step so a version can be linked to: #v1, #v2, #v3
+  useEffect(() => {
+    const fromHash = () => {
+      const id = window.location.hash.replace('#', '')
+      setActive(VERSIONS.some((v) => v.id === id) ? id : null)
+    }
+    fromHash()
+    window.addEventListener('hashchange', fromHash)
+    return () => window.removeEventListener('hashchange', fromHash)
+  }, [])
+
+  const open = (id) => {
+    setView('build')
+    window.location.hash = id
+  }
+  const home = () => {
+    history.pushState(null, '', window.location.pathname)
+    setActive(null)
+  }
+
+  const version = VERSIONS.find((v) => v.id === active)
+
+  return (
+    <div className={`page ${active ? 'page--open' : 'page--home'}`}>
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+
+      {!active && (
+        <header className="hero">
+          <p className="eyebrow">One learning object, three versions</p>
+          <h1>AWS Study</h1>
+          <p className="lede">
+            The same tool, built three ways: fully prompted, skills-built, and standards-compliant.
+          </p>
+        </header>
+      )}
+
+      <Nav active={active} onSelect={open} onHome={home} />
+
+      <main id="main" className="main">
+        {!active && (
+          <div className="thumbs">
+            {VERSIONS.map((v, i) => (
+              <Thumb key={v.id} version={v} index={i} onOpen={open} />
+            ))}
+          </div>
+        )}
+
+        {version && (
+          <section className="stage" key={version.id} aria-label={`${version.label} ${version.name}`}>
+            <div className="stage__head">
+              <h1>
+                {version.label} · {version.name}
+              </h1>
+              <div className="tabs" role="tablist" aria-label="View">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={view === 'build'}
+                  onClick={() => setView('build')}
+                >
+                  The build
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={view === 'plan'}
+                  onClick={() => setView('plan')}
+                >
+                  The Plan
+                </button>
+              </div>
+            </div>
+            {view === 'build' ? <Frame version={version} /> : <Plan version={version} />}
+          </section>
+        )}
+      </main>
+    </div>
+  )
+}
