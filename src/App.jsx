@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { VERSIONS, FIGMA } from './versions.js'
 import { BUILT_WITH } from './icons.js'
 
@@ -33,7 +33,7 @@ function Loader({ leaving }) {
   )
 }
 
-function Nav({ active, onSelect, onHome }) {
+function Nav({ active, onSelect, onHome, wrapRef }) {
   const navRef = useRef(null)
   const barRef = useRef(null)
 
@@ -52,7 +52,7 @@ function Nav({ active, onSelect, onHome }) {
   }, [active])
 
   return (
-    <div className={`navbar ${active ? 'navbar--top' : 'navbar--center'}`}>
+    <div ref={wrapRef} className={`navbar ${active ? 'navbar--top' : 'navbar--center'}`}>
     <nav ref={navRef} className="nav" aria-label="Versions">
       <button
         type="button"
@@ -246,11 +246,26 @@ function PlanText({ version }) {
   )
 }
 
+// Timings for the home <-> version transition (ms). Each step waits for the one before it.
+const T = { out: 380, slide: 720 }
+
 export default function App() {
-  const [active, setActive] = useState(null)
+  // `current` is the version on screen (null = home). `stage` sequences the change:
+  //   idle     everything settled
+  //   leaving  the outgoing content blurs out
+  //   moving   the nav slides; the incoming content is held back until it lands
+  const [current, setCurrent] = useState(null)
+  const [stage, setStage] = useState('idle')
   const [view, setView] = useState('build')
   // Intro word plays once, then the thumbnails blur in. Skipped under reduced motion.
   const [intro, setIntro] = useState(() => (reduceMotion() ? 'done' : 'in'))
+
+  const currentRef = useRef(null)
+  const booted = useRef(false)
+  const timers = useRef([])
+  const navRef = useRef(null)
+  const curatedRef = useRef(null)
+  const first = useRef(null)
 
   useEffect(() => {
     if (intro === 'done') return
@@ -262,38 +277,108 @@ export default function App() {
     }
   }, [])
 
+  const later = (fn, ms) => timers.current.push(setTimeout(fn, ms))
+  const clearTimers = () => {
+    timers.current.forEach(clearTimeout)
+    timers.current = []
+  }
+  const commit = (id) => {
+    currentRef.current = id
+    setCurrent(id)
+  }
+  // Remember where the nav and the Curated line sit now, so they can glide to where they land
+  const capture = () => {
+    first.current = {
+      nav: navRef.current?.getBoundingClientRect().top,
+      cur: curatedRef.current?.getBoundingClientRect().top,
+    }
+  }
+
+  const goTo = useCallback((id) => {
+    const from = currentRef.current
+    clearTimers()
+    setView('build')
+    const instant = !booted.current || reduceMotion() || (from && id) || from === id
+    booted.current = true
+    if (instant) {
+      first.current = null
+      commit(id)
+      setStage('idle')
+      return
+    }
+    if (from === null) {
+      // Home -> version: home blurs out, the nav slides to the top, then the version blurs in
+      setStage('leaving')
+      later(() => {
+        capture()
+        commit(id)
+        setStage('moving')
+        later(() => setStage('idle'), T.slide)
+      }, T.out)
+    } else {
+      // Version -> home: the version blurs out, the nav slides back, then home blurs in
+      if (window.scrollY > 0) window.scrollTo(0, 0)
+      setStage('leaving')
+      later(() => {
+        capture()
+        commit(null)
+        setStage('moving')
+        later(() => setStage('idle'), T.slide)
+      }, T.out)
+    }
+  }, [])
+
+  // Slide the nav and its Curated line from where they were to where they are now, with easing
+  useLayoutEffect(() => {
+    const f = first.current
+    if (!f || stage !== 'moving') return
+    first.current = null
+    const timing = { duration: T.slide, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' }
+    for (const [el, from] of [
+      [navRef.current, f.nav],
+      [curatedRef.current, f.cur],
+    ]) {
+      if (!el || from == null) continue
+      const dy = from - el.getBoundingClientRect().top
+      if (Math.abs(dy) > 1) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], timing)
+    }
+  }, [stage, current])
+
   // Keep the address in step so a version can be linked to: #v1, #v2, #v3
   useEffect(() => {
     const fromHash = () => {
       const id = window.location.hash.replace('#', '')
-      setActive(VERSIONS.some((v) => v.id === id) ? id : null)
+      goTo(VERSIONS.some((v) => v.id === id) ? id : null)
     }
     fromHash()
     window.addEventListener('hashchange', fromHash)
-    return () => window.removeEventListener('hashchange', fromHash)
-  }, [])
+    return () => {
+      window.removeEventListener('hashchange', fromHash)
+      clearTimers()
+    }
+  }, [goTo])
 
   const open = (id) => {
-    setView('build')
     window.location.hash = id
   }
   const home = () => {
     history.pushState(null, '', window.location.pathname)
-    setActive(null)
+    goTo(null)
   }
 
-  const version = VERSIONS.find((v) => v.id === active)
+  const version = VERSIONS.find((v) => v.id === current)
+  const cls = stage === 'leaving' ? ' is-leaving' : stage === 'moving' ? ' is-hidden' : ''
 
   if (intro !== 'done') return <Loader leaving={intro === 'out'} />
 
   return (
-    <div className={`page ${active ? 'page--open' : 'page--home'}`}>
+    <div className={`page ${current ? 'page--open' : 'page--home'}`}>
       <a className="skip" href="#main">
         Skip to content
       </a>
 
-      {!active && (
-        <header className="hero">
+      {!current && (
+        <header className={`hero${cls}`}>
           <p className="eyebrow">Evolving learning with AI</p>
           <h1>Study Tools for AWS Certs</h1>
           <p className="lede">
@@ -304,20 +389,26 @@ export default function App() {
         </header>
       )}
 
-      <Nav active={active} onSelect={open} onHome={home} />
-      <p className="curated">Curated by Antone Holmes</p>
+      <Nav active={current} onSelect={open} onHome={home} wrapRef={navRef} />
+      <p ref={curatedRef} className="curated">
+        Curated by Antone Holmes
+      </p>
 
       <main id="main" className="main">
-        {!active && (
-          <div className="thumbs">
+        {!current && (
+          <div className={`thumbs${cls}`}>
             {VERSIONS.map((v, i) => (
               <Thumb key={v.id} version={v} index={i} onOpen={open} />
             ))}
           </div>
         )}
 
-        {version && (
-          <section className="stage" key={version.id} aria-label={`${version.label} ${version.name}`}>
+        {version && stage !== 'moving' && (
+          <section
+            className={`stage${cls}`}
+            key={version.id}
+            aria-label={`${version.label} ${version.name}`}
+          >
             <div className="stage__head">
               <h1>
                 {version.label} · {version.name}
