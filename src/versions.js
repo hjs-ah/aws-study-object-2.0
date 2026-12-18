@@ -1,6 +1,15 @@
 // Content for the three versions. Anything marked draft: true is a placeholder
 // and is listed in FILLER-REGISTER.md. Clear it before sharing the site.
 
+// The Plan frame in the Figma file "AWS Study evolution". The site embeds it view-only.
+// The file must be shared as "Anyone with the link can view" for the embed to load.
+// Give a version its own figmaNode once it has its own frame (node-id with a dash, e.g. '7-3').
+export const FIGMA = {
+  fileKey: 'CuzbU3aVUDgJ7qfsyHqpiz',
+  fileName: 'AWS-Study-evolution',
+  planNode: '7-3',
+}
+
 export const VERSIONS = [
   {
     id: 'v1',

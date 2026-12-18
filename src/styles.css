@@ -88,6 +88,9 @@ button {
 .hero > :nth-child(3) {
   animation-delay: 0.2s;
 }
+.hero > :nth-child(4) {
+  animation-delay: 0.3s;
+}
 
 /* ── Loader: the word plays once before the thumbnails ──── */
 .loader {
@@ -148,13 +151,13 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0 24px 48px;
+  padding: 0 0 48px;
 }
 
 .hero {
   text-align: center;
-  padding-top: 12vh;
-  max-width: 640px;
+  padding: 12vh 24px 0;
+  max-width: 880px;
 }
 .eyebrow {
   color: var(--color-primary-soft);
@@ -164,7 +167,8 @@ button {
   text-transform: uppercase;
 }
 .hero h1 {
-  font-size: clamp(2.6rem, 6vw, 4rem);
+  font-size: clamp(2.3rem, 6vw, 3.75rem);
+  text-wrap: balance;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.05;
@@ -175,30 +179,23 @@ button {
   font-size: 1.05rem;
 }
 
-/* ── Navigation: centered, slides to the top when a version opens ── */
-.nav {
+/* ── Navigation: a full-width line, centered, slides to the top when a version opens ── */
+.navbar {
   position: relative;
+  align-self: stretch;
   display: flex;
-  align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-ui);
-  background: color-mix(in srgb, var(--color-card) 75%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: transform 0.7s var(--ease), margin 0.7s var(--ease);
+  border-bottom: 1px solid var(--color-border-strong);
   animation: blurIn 0.9s var(--ease) 0.25s both;
 }
-.nav--center {
+.navbar--center {
   margin-top: 36px;
 }
-.nav--top {
+.navbar--top {
   position: sticky;
-  top: 16px;
+  top: 0;
   z-index: 5;
-  margin-top: 16px;
+  background: var(--color-background);
   animation: slideTop 0.7s var(--ease) both;
 }
 @keyframes slideTop {
@@ -213,13 +210,20 @@ button {
     filter: blur(0);
   }
 }
+.nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
 
 .nav__home,
 .nav__item {
   border: 0;
   background: transparent;
   border-radius: var(--radius-ui);
-  min-height: 44px;
+  min-height: 48px;
   min-width: 44px;
   padding: 0 14px;
   display: inline-flex;
@@ -227,6 +231,10 @@ button {
   justify-content: center;
   gap: 8px;
   color: var(--color-muted-foreground);
+  font-weight: 800;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   transition: color 0.2s;
 }
 .nav__home:hover,
@@ -235,48 +243,65 @@ button {
 }
 .nav [aria-current='page'] {
   color: var(--color-accent);
-  font-weight: 700;
-}
-.nav__label {
-  font-weight: 600;
-}
-.nav__name {
-  font-size: 0.875rem;
-}
-/* Reserve the bold width so selecting an item doesn't shift its neighbours */
-.nav__label,
-.nav__name {
-  display: inline-flex;
-  flex-direction: column;
-}
-.nav__label::after,
-.nav__name::after {
-  content: attr(data-text);
-  content: attr(data-text) / '';
-  font-weight: 700;
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-}
-.nav [aria-current='page'] .nav__label,
-.nav [aria-current='page'] .nav__name {
-  font-weight: 700;
 }
 .nav__underline {
   position: absolute;
   left: 0;
-  bottom: 4px;
+  bottom: -1px;
   width: 1px;
-  height: 2px;
+  height: 3px;
   background: var(--color-accent);
   transform-origin: left;
   transition: transform 0.35s var(--ease);
 }
 
+.curated {
+  margin-top: 14px;
+  padding: 0 24px;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-foreground);
+  animation: blurIn 0.9s var(--ease) 0.3s both;
+}
+
+/* ── Built with ─────────────────────────────────────────── */
+.built {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  color: var(--color-muted-foreground);
+}
+.built__label {
+  font-size: 0.85rem;
+}
+.built__icons {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.built__icons li {
+  display: grid;
+  place-items: center;
+  transition: color 0.2s;
+}
+.built__icons li:hover {
+  color: var(--color-foreground);
+}
+
 /* ── Thumbnails ─────────────────────────────────────────── */
 .main {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1168px;
+  padding: 0 24px;
 }
 .thumbs {
   display: grid;
@@ -289,14 +314,15 @@ button {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 14px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-ui);
-  background: var(--color-card);
-  transition: transform 0.35s var(--ease), border-color 0.35s;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transition: transform 0.35s var(--ease);
 }
 .thumb:hover {
   transform: translateY(-4px);
+}
+.thumb:hover .thumb__frame {
   border-color: var(--color-primary-soft);
 }
 .thumb__frame {
@@ -307,6 +333,7 @@ button {
   border-radius: var(--radius-ui);
   background: var(--color-muted);
   border: 1px solid var(--color-border);
+  transition: border-color 0.35s;
 }
 .thumb__iframe {
   position: absolute;
@@ -332,6 +359,8 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-strong);
 }
 .thumb__title {
   font-weight: 600;
@@ -389,6 +418,10 @@ button {
   padding: 0 16px;
   border-radius: var(--radius-ui);
   color: var(--color-muted-foreground);
+  font-weight: 800;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 .tabs button:hover {
   color: var(--color-foreground);
@@ -396,7 +429,6 @@ button {
 .tabs button[aria-selected='true'] {
   color: var(--color-primary-soft);
   border-bottom-color: var(--color-primary-soft);
-  font-weight: 700;
 }
 
 .frame {
@@ -447,6 +479,45 @@ button {
 }
 
 /* ── The Plan ───────────────────────────────────────────── */
+.seg {
+  display: inline-flex;
+  margin-bottom: 16px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-ui);
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-ui);
+  color: var(--color-muted-foreground);
+  font-weight: 800;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.seg button + button {
+  border-left: 1px solid var(--color-border-strong);
+}
+.seg button:hover {
+  color: var(--color-foreground);
+}
+.seg button[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.figma__body {
+  height: min(78vh, 860px);
+}
+.figma__note {
+  margin-top: 10px;
+  color: var(--color-muted-foreground);
+  font-size: 0.85rem;
+}
+.figma__note a {
+  color: var(--color-primary-soft);
+}
 .plan {
   max-width: 760px;
   margin: 0 auto;

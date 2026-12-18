@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { VERSIONS } from './versions.js'
+import { VERSIONS, FIGMA } from './versions.js'
+import { BUILT_WITH } from './icons.js'
 
 function HomeIcon() {
   return (
@@ -51,7 +52,8 @@ function Nav({ active, onSelect, onHome }) {
   }, [active])
 
   return (
-    <nav ref={navRef} className={`nav ${active ? 'nav--top' : 'nav--center'}`} aria-label="Versions">
+    <div className={`navbar ${active ? 'navbar--top' : 'navbar--center'}`}>
+    <nav ref={navRef} className="nav" aria-label="Versions">
       <button
         type="button"
         className="nav__home"
@@ -69,16 +71,30 @@ function Nav({ active, onSelect, onHome }) {
           onClick={() => onSelect(v.id)}
           aria-current={active === v.id ? 'page' : undefined}
         >
-          <span className="nav__label" data-text={v.label}>
-            {v.label}
-          </span>
-          <span className="nav__name" data-text={v.name}>
-            {v.name}
-          </span>
+          <span className="nav__label">{v.label}</span>
+          <span className="nav__name">{v.name}</span>
         </button>
       ))}
       <span ref={barRef} className="nav__underline" aria-hidden="true" />
     </nav>
+    </div>
+  )
+}
+
+function BuiltWith() {
+  return (
+    <div className="built">
+      <p className="built__label">Built with</p>
+      <ul className="built__icons">
+        {BUILT_WITH.map((i) => (
+          <li key={i.id} title={i.name}>
+            <svg viewBox="0 0 24 24" width="22" height="22" role="img" aria-label={i.name} fill="currentColor">
+              <path d={i.path} />
+            </svg>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -144,7 +160,56 @@ function Frame({ version }) {
   )
 }
 
+function FigmaPlan({ version }) {
+  const node = version.figmaNode ?? FIGMA.planNode
+  const share = `https://www.figma.com/design/${FIGMA.fileKey}/${FIGMA.fileName}?node-id=${node}`
+  const embed = `https://www.figma.com/embed?embed_host=share&url=${encodeURIComponent(share)}`
+  return (
+    <div className="figma">
+      <div className="frame">
+        <div className="frame__bar" aria-hidden="true">
+          <span className="dot" />
+          <span className="dot" />
+          <span className="dot" />
+          <span className="frame__url">figma.com · View only · The Plan, {version.label}</span>
+        </div>
+        <iframe
+          className="frame__body figma__body"
+          src={embed}
+          title={`The Plan for ${version.label}, shown in Figma (view only)`}
+          loading="lazy"
+          allowFullScreen
+        />
+      </div>
+      <p className="figma__note">
+        Can't see it?{' '}
+        <a href={share} target="_blank" rel="noreferrer">
+          Open it in Figma
+        </a>
+        .
+      </p>
+    </div>
+  )
+}
+
 function Plan({ version }) {
+  const [mode, setMode] = useState('figma')
+  return (
+    <div className="planwrap">
+      <div className="seg" role="group" aria-label="Plan format">
+        <button type="button" aria-pressed={mode === 'figma'} onClick={() => setMode('figma')}>
+          View in Figma
+        </button>
+        <button type="button" aria-pressed={mode === 'text'} onClick={() => setMode('text')}>
+          Plain text
+        </button>
+      </div>
+      {mode === 'figma' ? <FigmaPlan version={version} /> : <PlanText version={version} />}
+    </div>
+  )
+}
+
+function PlanText({ version }) {
   const { plan } = version
   return (
     <article className="plan">
@@ -229,15 +294,18 @@ export default function App() {
 
       {!active && (
         <header className="hero">
-          <p className="eyebrow">One learning object, three versions</p>
-          <h1>AWS Study</h1>
+          <p className="eyebrow">Evolving learning with AI</p>
+          <h1>Study Tools for AWS Certs</h1>
           <p className="lede">
-            The same tool, built three ways: fully prompted, skills-built, and standards-compliant.
+            Free for all users. The same tool, built three ways: fully prompted, skills-built, and
+            standards-compliant.
           </p>
+          <BuiltWith />
         </header>
       )}
 
       <Nav active={active} onSelect={open} onHome={home} />
+      <p className="curated">Curated by Antone Holmes</p>
 
       <main id="main" className="main">
         {!active && (
