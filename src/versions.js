@@ -37,6 +37,7 @@ export const VERSIONS = [
     status: 'In progress',
     url: null,
     tagline: 'Pick a scenario, place the nodes, get a verdict.',
+    summary: 'Builds on v1 with Claude front-end skills: scenarios, node placement and a verdict.',
     shows: ['Front-end design', 'Interaction design', 'Assessment design'],
     plan: {
       draft: true,
@@ -56,6 +57,7 @@ export const VERSIONS = [
     status: 'Planned',
     url: null,
     tagline: 'A standards-compliant, accessible module with a survey and a knowledge check.',
+    summary: 'Takes v2 to a SCORM, accessible module with video, a survey and a knowledge check.',
     shows: ['SCORM', 'Accessibility', 'Learning evaluation'],
     plan: {
       draft: true,

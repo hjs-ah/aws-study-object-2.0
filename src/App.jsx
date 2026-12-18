@@ -138,9 +138,6 @@ function Frame({ version }) {
   return (
     <div className="frame">
       <div className="frame__bar" aria-hidden="true">
-        <span className="dot" />
-        <span className="dot" />
-        <span className="dot" />
         <span className="frame__url">{version.url ?? `${version.label} · ${version.status}`}</span>
       </div>
       {version.url ? (
@@ -168,10 +165,7 @@ function FigmaPlan({ version }) {
     <div className="figma">
       <div className="frame">
         <div className="frame__bar" aria-hidden="true">
-          <span className="dot" />
-          <span className="dot" />
-          <span className="dot" />
-          <span className="frame__url">figma.com · View only · The Plan, {version.label}</span>
+                <span className="frame__url">figma.com · View only · The Plan, {version.label}</span>
         </div>
         <iframe
           className="frame__body figma__body"
@@ -413,6 +407,7 @@ export default function App() {
               <h1>
                 {version.label} · {version.name}
               </h1>
+              {version.summary && <p className="stage__summary">{version.summary}</p>}
               <div className="tabs" role="tablist" aria-label="View">
                 <button
                   type="button"

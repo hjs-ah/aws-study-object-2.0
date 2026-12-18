@@ -69,12 +69,10 @@ button {
   from {
     opacity: 0;
     filter: blur(14px);
-    transform: translateY(10px);
   }
   to {
     opacity: 1;
     filter: blur(0);
-    transform: none;
   }
 }
 
@@ -82,12 +80,10 @@ button {
   from {
     opacity: 1;
     filter: blur(0);
-    transform: none;
   }
   to {
     opacity: 0;
     filter: blur(14px);
-    transform: translateY(-10px);
   }
 }
 
@@ -274,7 +270,7 @@ button {
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--color-foreground);
+  color: var(--color-border-strong); /* same grey as the large V2 on the thumbnail */
   animation: blurIn 0.9s var(--ease) 0.3s backwards;
 }
 
@@ -405,10 +401,22 @@ button {
 .stage__head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px 20px;
   margin-bottom: 16px;
+}
+.stage__head .tabs {
+  margin-left: auto;
+}
+/* Plain, smaller summary beside the name. Capped so it stays well clear of the tabs */
+.stage__summary {
+  flex: 0 1 36ch;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--color-muted-foreground);
 }
 .stage__head h1 {
   font-size: 1.5rem;
@@ -457,13 +465,7 @@ button {
   border-bottom: 1px solid var(--color-border);
   background: var(--color-muted);
 }
-.dot {
-  width: 10px;
-  height: 10px;
-  background: var(--color-border-strong);
-}
 .frame__url {
-  margin-left: 10px;
   color: var(--color-muted-foreground);
   font-size: 0.8rem;
 }
