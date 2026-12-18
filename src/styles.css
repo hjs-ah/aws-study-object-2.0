@@ -121,6 +121,7 @@ button {
   justify-items: center;
   gap: 18px;
   background: var(--color-background);
+  z-index: 50;
 }
 .loader__word {
   font-weight: 800;
@@ -131,32 +132,38 @@ button {
 .loader__word span {
   display: inline-block;
   animation: blurIn 0.7s var(--ease) both;
-  animation-delay: calc(var(--i) * 60ms);
+  animation-delay: calc(var(--i) * 40ms);
 }
-.loader__bar {
-  width: 120px;
-  height: 2px;
-  background: var(--color-border);
-  overflow: hidden;
+.loader--out .loader__word {
+  animation: fadeOut 0.4s var(--ease-in) forwards;
 }
-.loader__bar::after {
-  content: '';
-  display: block;
-  height: 100%;
-  background: var(--color-accent);
-  transform-origin: left;
-  animation: barFill 1.2s var(--ease) both;
+/* The line wipes out from the middle, then glides up to the nav */
+.loader--bare {
+  background: transparent;
+  pointer-events: none;
 }
-@keyframes barFill {
-  from {
-    transform: scaleX(0);
-  }
+.introline {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--color-border-strong);
+  z-index: 51;
+  pointer-events: none;
+}
+.introline--wipe {
+  clip-path: inset(0 50% 0 50%);
+  animation: wipeOut 0.8s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes wipeOut {
   to {
-    transform: scaleX(1);
+    clip-path: inset(0 0 0 0);
   }
 }
-.loader--out {
-  animation: fadeOut 0.4s var(--ease) forwards;
+/* While the loader's line is travelling, the nav's own line waits */
+.page--intro .navbar {
+  border-bottom-color: transparent;
 }
 @keyframes fadeOut {
   to {
@@ -329,9 +336,6 @@ button {
 .thumb:hover {
   transform: translateY(-4px);
 }
-.thumb:hover .thumb__frame {
-  border-color: var(--color-primary-soft);
-}
 .thumb__frame {
   position: relative;
   display: block;
@@ -339,8 +343,6 @@ button {
   overflow: hidden;
   border-radius: var(--radius-ui);
   background: var(--color-muted);
-  border: 1px solid var(--color-border);
-  transition: border-color 0.35s;
 }
 .thumb__iframe {
   position: absolute;

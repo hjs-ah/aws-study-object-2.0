@@ -17,19 +17,35 @@ function HomeIcon() {
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function Loader({ leaving }) {
+function Loader({ stage, lineRef, startY }) {
+  const wiping = stage === 'wipe'
+  const moving = stage === 'move'
   return (
-    <div className={`loader ${leaving ? 'loader--out' : ''}`} role="status">
-      <span className="sr-only">Loading AWS Study</span>
-      <p className="loader__word" aria-hidden="true">
-        {[...'AWS STUDY'].map((ch, i) => (
-          <span key={i} style={{ '--i': i }}>
-            {ch === ' ' ? '\u00a0' : ch}
-          </span>
-        ))}
-      </p>
-      <span className="loader__bar" aria-hidden="true" />
-    </div>
+    <>
+      <div
+        className={`loader ${stage === 'out' ? 'loader--out' : ''} ${wiping || moving ? 'loader--bare' : ''}`}
+        role="status"
+      >
+        <span className="sr-only">Loading Learn the Cloud</span>
+        {!wiping && !moving && (
+          <p className="loader__word" aria-hidden="true">
+            {[...'LEARN THE CLOUD'].map((ch, i) => (
+              <span key={i} style={{ '--i': i }}>
+                {ch === ' ' ? '\u00a0' : ch}
+              </span>
+            ))}
+          </p>
+        )}
+      </div>
+      {(wiping || moving) && (
+        <span
+          ref={lineRef}
+          className={`introline ${wiping ? 'introline--wipe' : ''}`}
+          style={{ transform: `translateY(${startY}px)` }}
+          aria-hidden="true"
+        />
+      )}
+    </>
   )
 }
 
@@ -242,6 +258,9 @@ function PlanText({ version }) {
 
 // Timings for the home <-> version transition (ms). Each step waits for the one before it.
 const T = { out: 380, slide: 720 }
+// Opening sequence (ms): the word, its blur out, the line wiping from the middle, then the line moving into place
+const INTRO = { word: 1700, out: 400, wipe: 800, move: 850 }
+const EASE = 'cubic-bezier(0.65, 0, 0.35, 1)'
 
 export default function App() {
   // `current` is the version on screen (null = home). `stage` sequences the change:
@@ -252,7 +271,7 @@ export default function App() {
   const [stage, setStage] = useState('idle')
   const [view, setView] = useState('build')
   // Intro word plays once, then the thumbnails blur in. Skipped under reduced motion.
-  const [intro, setIntro] = useState(() => (reduceMotion() ? 'done' : 'in'))
+  const [intro, setIntro] = useState(() => (reduceMotion() ? 'done' : 'word'))
 
   const currentRef = useRef(null)
   const booted = useRef(false)
@@ -261,15 +280,37 @@ export default function App() {
   const curatedRef = useRef(null)
   const first = useRef(null)
 
+  const lineRef = useRef(null)
+  const startY = useRef(Math.round(window.innerHeight / 2))
+
+  // word -> out -> wipe -> move -> done
   useEffect(() => {
     if (intro === 'done') return
-    const out = setTimeout(() => setIntro('out'), 1400)
-    const done = setTimeout(() => setIntro('done'), 1800)
-    return () => {
-      clearTimeout(out)
-      clearTimeout(done)
-    }
+    const t = INTRO.word + INTRO.out
+    const ids = [
+      setTimeout(() => setIntro('out'), INTRO.word),
+      setTimeout(() => setIntro('wipe'), t),
+      setTimeout(() => setIntro('move'), t + INTRO.wipe),
+      setTimeout(() => setIntro('done'), t + INTRO.wipe + INTRO.move),
+    ]
+    return () => ids.forEach(clearTimeout)
   }, [])
+
+  // The line glides from the middle of the screen to where the nav's line sits
+  useLayoutEffect(() => {
+    if (intro !== 'move') return
+    const line = lineRef.current
+    const bar = navRef.current
+    if (!line || !bar) return
+    const target = Math.round(bar.getBoundingClientRect().bottom) - 1
+    line.animate(
+      [
+        { transform: `translateY(${startY.current}px)` },
+        { transform: `translateY(${target}px)` },
+      ],
+      { duration: INTRO.move, easing: EASE, fill: 'forwards' },
+    )
+  }, [intro])
 
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms))
   const clearTimers = () => {
@@ -363,10 +404,13 @@ export default function App() {
   const version = VERSIONS.find((v) => v.id === current)
   const cls = stage === 'leaving' ? ' is-leaving' : stage === 'moving' ? ' is-hidden' : ''
 
-  if (intro !== 'done') return <Loader leaving={intro === 'out'} />
+  const showPage = intro === 'move' || intro === 'done'
 
   return (
-    <div className={`page ${current ? 'page--open' : 'page--home'}`}>
+    <>
+      {intro !== 'done' && <Loader stage={intro} lineRef={lineRef} startY={startY.current} />}
+      {showPage && (
+    <div className={`page ${current ? 'page--open' : 'page--home'} ${intro === 'move' ? 'page--intro' : ''}`}>
       <a className="skip" href="#main">
         Skip to content
       </a>
@@ -432,5 +476,7 @@ export default function App() {
         )}
       </main>
     </div>
+      )}
+    </>
   )
 }
