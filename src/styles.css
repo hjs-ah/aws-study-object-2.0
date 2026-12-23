@@ -349,7 +349,7 @@ button {
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border: 2px solid var(--color-secondary); /* same light brown as the tag boxes */
+  border: 1px solid var(--color-secondary); /* same light brown as the tag boxes */
   border-radius: var(--radius-ui);
   background: var(--color-muted);
 }
@@ -388,7 +388,7 @@ button {
   justify-content: space-between;
   gap: 10px;
   padding-top: 12px;
-  border-top: 1px solid var(--color-border-strong);
+  border-top: 1px solid var(--color-secondary);
 }
 .thumb__title {
   font-weight: 600;
