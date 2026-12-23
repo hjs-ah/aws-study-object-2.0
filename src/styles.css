@@ -349,7 +349,7 @@ button {
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border: 6px solid var(--color-secondary); /* same light brown as the tag boxes */
+  border: 2px solid var(--color-secondary); /* same light brown as the tag boxes */
   border-radius: var(--radius-ui);
   background: var(--color-muted);
 }
