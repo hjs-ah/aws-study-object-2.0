@@ -154,7 +154,7 @@ const ZOOM = { min: 50, max: 150, step: 10 }
 
 // v2 and v3 are ours, so the frame can zoom them. The page inside gets more or less room, like browser zoom.
 function Frame({ version }) {
-  const [zoom, setZoom] = useState(80)
+  const [zoom, setZoom] = useState(100)
   const ours = version.url?.startsWith('/')
   const z = ours ? zoom / 100 : 1
   const set = (n) => setZoom(Math.min(ZOOM.max, Math.max(ZOOM.min, n)))
