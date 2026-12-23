@@ -2,28 +2,44 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import Board, { Diagram } from '../v2/Board.jsx'
-import { CASES, PASS, SCALE, STANDARD, STEPS, SURVEY } from './content.js'
+import { CASES, HERO_PHOTO, PASS, PATH, SCALE, STANDARD, STEPS, SURVEY } from './content.js'
 import * as scorm from './scorm.js'
 
 const LETTERS = 'abcd'
-// Kept short on purpose: this whole object is the SCORM resume data
-const FRESH = { v: 1, c: null, s: 0, far: 0, pre: [], post: [], tries: 0, best: null, built: 0, m: [], t: null, sv: [], cm: '', sent: 0 }
+// Kept short on purpose: this whole object is the SCORM resume data.
+// Each case keeps its own progress under k, so a learner can move between cases without losing work.
+const FRESH = { s: 0, far: 0, pre: [], post: [], tries: 0, best: null, built: 0, m: [], t: null, sv: [], cm: '', sent: 0 }
 const percent = (answers, check) => Math.round((answers.filter((a, i) => a === check[i].answer).length / check.length) * 100)
 
+function load(saved) {
+  if (saved?.v === 2) return saved
+  if (saved?.v === 1 && saved.c) { // progress saved by the first build, which held one case
+    const { v, c, ...rest } = saved
+    return { v: 2, c, k: { [c]: { ...FRESH, ...rest } } }
+  }
+  return { v: 2, c: null, k: {} }
+}
+
 export default function App({ saved }) {
-  const [st, setSt] = useState(saved?.v === 1 ? { ...FRESH, ...saved } : FRESH)
+  const [all, setAll] = useState(() => load(saved))
   const [closed, setClosed] = useState(false)
-  const latest = useRef(st)
-  latest.current = st
-  const theCase = CASES.find((c) => c.id === st.c)
+  const theCase = CASES.find((c) => c.id === all.c)
+  const st = (theCase && all.k[all.c]) || FRESH
   const step = theCase ? STEPS[st.s][0] : 'choose'
-  const patch = (p) => setSt((x) => ({ ...x, ...(typeof p === 'function' ? p(x) : p) }))
+  const patch = (p) => setAll((a) => {
+    const x = a.k[a.c] ?? FRESH
+    return { ...a, k: { ...a.k, [a.c]: { ...x, ...(typeof p === 'function' ? p(x) : p) } } }
+  })
+  const pick = (c) => setAll((a) => ({ ...a, c, k: { ...a.k, [c]: a.k[c] ?? FRESH } }))
+  const cases = () => setAll((a) => ({ ...a, c: null }))
+  // The LMS keeps one score for the module: the best final check in any case
+  const topScore = (mine) => Math.max(mine, ...Object.values(all.k).map((x) => x.best ?? 0))
   const go = (s) => patch((x) => ({ s, far: Math.max(x.far, s) }))
   const next = () => go(st.s + 1)
 
-  useEffect(() => { if (!closed) scorm.saveState(st, theCase ? `${theCase.id}/${step}` : 'choose') }, [st])
+  useEffect(() => { if (!closed) scorm.saveState(all, theCase ? `${theCase.id}/${step}` : 'choose') }, [all])
   useEffect(() => {
-    const end = () => scorm.finish(STEPS[latest.current.s][0] === 'results' && latest.current.best >= PASS)
+    const end = () => scorm.finish()
     window.addEventListener('pagehide', end)
     return () => window.removeEventListener('pagehide', end)
   }, [])
@@ -33,7 +49,7 @@ export default function App({ saved }) {
     if (first.current) { first.current = false; return }
     window.scrollTo(0, 0)
     top.current?.querySelector('h1')?.focus()
-  }, [step])
+  }, [step, all.c])
 
   if (closed) return <main className="m__page"><h1>Your progress is saved</h1><p className="lede">You can close this window. The module opens where you left off.</p></main>
 
@@ -42,10 +58,11 @@ export default function App({ saved }) {
       <header className="m__bar">
         <b>Design on AWS</b><span className="tag">{STANDARD}</span>
         {!scorm.inLms() && <span className="hint">Web preview. Nothing is sent to an LMS.</span>}
-        {scorm.inLms() && <button type="button" className="btn btn--sm" onClick={() => { scorm.finish(st.best >= PASS && step === 'results'); setClosed(true) }}>Save and exit</button>}
+        {scorm.inLms() && <button type="button" className="btn btn--sm" onClick={() => { scorm.finish(); setClosed(true) }}>Save and exit</button>}
       </header>
       {theCase && (
         <nav className="m__steps" aria-label="Module steps">
+          <button type="button" className="m__back" onClick={cases}><ArrowLeft size={14} aria-hidden="true" />All cases</button>
           <ol>
             {STEPS.map(([id, name], i) => (
               <li key={id}>
@@ -57,8 +74,8 @@ export default function App({ saved }) {
           </ol>
         </nav>
       )}
-      <main className="m__page" ref={top} key={step}>
-        {step === 'choose' && <Choose onPick={(c) => setSt({ ...FRESH, c })} />}
+      <main className={theCase ? 'm__page' : 'open'} ref={top} key={`${all.c}/${step}`}>
+        {step === 'choose' && <Choose progress={all.k} onPick={pick} />}
         {step === 'before' && (
           <Quiz title="Before you start" lede="Five questions to see where you stand. They do not count toward your score, and you will see them again at the end."
             check={theCase.check} saved={st.pre} button="Save my answers"
@@ -73,7 +90,7 @@ export default function App({ saved }) {
             onSubmit={(post) => {
               send(theCase, post, 'after')
               const best = Math.max(st.best ?? 0, percent(post, theCase.check))
-              scorm.reportScore(best, best >= PASS)
+              scorm.reportScore(topScore(best), topScore(best) >= PASS)
               patch({ post, best })
             }}
             onRetry={() => patch((x) => ({ post: [], tries: x.tries + 1 }))} />
@@ -87,7 +104,7 @@ export default function App({ saved }) {
           if (cm) scorm.record({ id: `${theCase.id}_survey_comment`, type: 'fill-in', response: cm, result: 'neutral' })
           patch({ sv, cm, sent: 1 })
         }} onNext={next} />}
-        {step === 'results' && <Results theCase={theCase} st={st} onRetry={() => { patch((x) => ({ post: [], tries: x.tries + 1 })); go(4) }} onOther={() => setSt({ ...FRESH, best: null })} />}
+        {step === 'results' && <Results theCase={theCase} st={st} onRetry={() => { patch((x) => ({ post: [], tries: x.tries + 1 })); go(4) }} onOver={() => patch({ ...FRESH, best: st.best })} onOther={cases} />}
       </main>
     </div>
   )
@@ -103,17 +120,47 @@ function send(theCase, answers, when) {
 const H = ({ children }) => <h1 tabIndex={-1}>{children}</h1>
 const Next = ({ onClick, children = 'Continue' }) => <button type="button" className="btn primary" onClick={onClick}>{children}<ArrowRight size={16} aria-hidden="true" /></button>
 
-function Choose({ onPick }) {
+// The photo sits over a color background, so the page still looks finished where photos can't load.
+function Photo({ id, w }) {
+  const [ok, setOk] = useState(true)
+  return ok && <img src={`https://images.unsplash.com/${id}?auto=format&fit=crop&q=70&w=${w}`} alt="" onError={() => setOk(false)} />
+}
+
+function Choose({ progress, onPick }) {
   const name = scorm.learner().split(',').reverse().join(' ').trim()
   return (
     <>
-      <H>Choose one case</H>
-      <p className="lede">{name && `Welcome, ${name}. `}You take one business problem from question to working design. It takes about 20 minutes, and {PASS}% on the final check passes.</p>
-      <div className="tiles tiles--cases">
-        {CASES.map((c) => (
-          <button key={c.id} type="button" className="tile" onClick={() => onPick(c.id)}><b>{c.title}</b><span>{c.brief}</span></button>
-        ))}
-      </div>
+      <section className="open__hero">
+        <Photo id={HERO_PHOTO} w={1920} />
+        <div>
+          <H>Design it before you need it</H>
+          <p>{name && `Welcome, ${name}. `}Pick a real business problem and take it from question to working AWS design in about 20 minutes.</p>
+        </div>
+      </section>
+      <section className="open__cases" aria-label="Choose one case">
+        {CASES.map((c) => {
+          const x = progress[c.id]
+          const passed = x?.best >= PASS
+          return (
+            <button key={c.id} type="button" className="case" onClick={() => onPick(c.id)}>
+              <span className={`case__photo case__photo--${c.id}`}><Photo id={c.photo} w={800} /></span>
+              <span className="case__text">
+                <b>{c.title}</b>
+                <span>{c.brief}</span>
+                <span className="case__go">
+                  {passed ? 'Review this case' : x ? 'Continue' : 'Start this case'}<ArrowRight size={15} aria-hidden="true" />
+                  {x && <em>{passed ? `Passed, ${x.best}%` : STEPS[x.s][1]}</em>}
+                </span>
+              </span>
+            </button>
+          )
+        })}
+      </section>
+      <section className="open__path">
+        <h2>Your learning path</h2>
+        <ol>{PATH.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}</ol>
+      </section>
+      <p className="hint open__credit">Photos from Unsplash</p>
     </>
   )
 }
@@ -287,7 +334,7 @@ function Survey({ st, onSend, onNext }) {
   )
 }
 
-function Results({ theCase, st, onRetry, onOther }) {
+function Results({ theCase, st, onRetry, onOver, onOther }) {
   const pre = percent(st.pre, theCase.check)
   const pass = st.best >= PASS
   const gain = (st.best ?? 0) - pre
@@ -310,7 +357,8 @@ function Results({ theCase, st, onRetry, onOther }) {
       <p className="hint">{scorm.inLms() ? `Your score, answers and survey were sent to your LMS (${STANDARD}).` : `In an LMS, your score, answers and survey are reported through ${STANDARD}.`}</p>
       <div className="row">
         {!pass && <button type="button" className="primary" onClick={onRetry}>Retake the final check</button>}
-        {!scorm.inLms() && <button type="button" onClick={onOther}>Choose another case</button>}
+        <button type="button" className={pass ? 'primary' : ''} onClick={onOther}>Choose another case</button>
+        <button type="button" onClick={onOver}>Start this case over</button>
       </div>
     </>
   )

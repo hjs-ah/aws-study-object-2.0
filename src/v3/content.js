@@ -33,8 +33,25 @@ const CHECKS = {
 const TRANSFER = { 'web-app': 'db-trap-2', orders: 'msg-trap-5', 'private-servers': 'iam-trap-8' }
 const allTraps = Object.values(TRAPS).flat()
 
+// Unsplash photo ids (free Unsplash License)
+export const HERO_PHOTO = 'photo-1451187580459-43490279c0fa'
+const PHOTOS = {
+  'web-app': 'photo-1558494949-ef010cbdcc31',
+  orders: 'photo-1586528116311-ad8dd3c8310d',
+  'private-servers': 'photo-1614064641938-3bbee52942c7',
+}
+
+export const PATH = [
+  ['Check', 'Five questions show where you stand.'],
+  ['Learn', 'See the design come together, part by part.'],
+  ['Practice', 'Build it yourself, then use flash cards.'],
+  ['Prove', `Score ${PASS}% on the final check to pass.`],
+  ['Apply', 'Use the same thinking on a new problem.'],
+]
+
 export const CASES = SCENARIOS.filter((s) => CHECKS[s.id]).map((s) => ({
   ...s,
+  photo: PHOTOS[s.id],
   check: CHECKS[s.id].map(([q, options, answer, why]) => ({ q, options, answer, why })),
   transfer: allTraps.find((t) => t.id === TRANSFER[s.id]),
 }))

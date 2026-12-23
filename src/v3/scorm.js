@@ -80,10 +80,11 @@ export function reportScore(best, passed) {
   api.LMSCommit('')
 }
 
-export function finish(done) {
+// Always suspended, never cleared, so a learner can come back for another case
+export function finish() {
   if (!open) return
   set('cmi.core.session_time', timespan(Date.now() - started))
-  set('cmi.core.exit', done ? '' : 'suspend')
+  set('cmi.core.exit', 'suspend')
   api.LMSCommit('')
   api.LMSFinish('')
   open = false

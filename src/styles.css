@@ -353,28 +353,15 @@ button {
   border-radius: var(--radius-ui);
   background: var(--color-muted);
 }
-/* Hover: the picture grows 3% inside its frame and the frame's inner edge glows. Both ease back out. */
+/* Hover: the picture grows 3% inside its frame and eases back out. */
 .thumb__zoom {
   position: absolute;
   inset: 0;
   transition: transform 0.5s var(--ease);
 }
-.thumb__frame::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  box-shadow: inset 0 0 36px 6px rgb(240 160 85 / 0.5);
-  transition: opacity 0.5s var(--ease);
-}
 .thumb:hover .thumb__zoom,
 .thumb:focus-visible .thumb__zoom {
   transform: scale(1.03);
-}
-.thumb:hover .thumb__frame::after,
-.thumb:focus-visible .thumb__frame::after {
-  opacity: 1;
 }
 .thumb__iframe {
   position: absolute;
