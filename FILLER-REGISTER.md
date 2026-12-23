@@ -4,7 +4,7 @@ Placeholders to clear before this site is shared.
 
 | Where | What | Cleared |
 | --- | --- | --- |
-| src/versions.js, v1.plan | Draft plan text (mindset, steps, outcome) | No |
+| src/versions.js, v1.plan | Plan text from Antone's dictation, 2026-12-23 | Yes |
 | src/versions.js, v2.plan | Draft plan text (mindset, steps, outcome) | No |
 | src/versions.js, v3.plan | Draft plan text (mindset, steps, outcome) | No |
 | src/v2/data/scenarios.js | Five draft cases (three SAA, two AI Practitioner), to be checked against AWS docs | No |

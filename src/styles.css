@@ -660,7 +660,7 @@ button {
   min-width: 34px;
   height: 34px;
   padding: 0 8px;
-  border: 1px solid var(--color-border-strong);
+  border: 0;
   border-radius: var(--radius-ui);
   background: var(--color-card);
   color: var(--color-foreground);

@@ -22,14 +22,19 @@ export const VERSIONS = [
     skills: [],
     skillsNote: 'None. This version came from prompts alone.',
     plan: {
-      draft: true,
       mindset:
-        'Draft: how v1 started, what the goal was, and what prompting alone could and could not do.',
+        'I built v1 for young people served by nonprofit organizations I have partnered with over the past six years. I sent it to their leaders to spark interest in cloud technology and, over time, help young people earn AWS certifications that widen their career options. No one would be proctoring or standing beside them, so the tool had to teach, test and encourage on its own, at any hour and without a classroom.',
       steps: [
-        'Draft: the prompts and decisions that shaped the question bank and the study modes.',
-        'Draft: how the ask bar and the score engine came together.',
+        'Started with one prompt: build a learning object that helps people build competency toward the AWS Solutions Architect Associate and practitioner-level exams.',
+        'Set the bar for the experience: clear, easy to engage with, and built on standard enablement measures, so learners could test themselves and judge their own comfort with the content.',
+        'Worked within real limits. I was using an earlier Claude Sonnet model and learning to prompt at the same time, so I ran out of tokens and sometimes had to fall back on a less capable model.',
+        'Leaned on my own experience with design and end users to steer the prompts. Some pieces stayed unfinished because I did not yet know I could ask the agent to complete them.',
+        'Chose to keep building with AI. It took administrative work off my plate and let me think harder about the learner.',
       ],
-      outcome: 'Draft: what v1 proved, and the gaps that v2 sets out to close.',
+      outcome:
+        'Prompting alone can produce a complete, usable study tool when the person prompting knows the learner. It also showed me where prompting runs out, which led to v2 and v3.',
+      differently:
+        'I would start with the latest agent tools, integrations and skills, and anchor the build in industry standards, so both the build and the learner experience are stronger from day one.',
     },
   },
   {
@@ -38,7 +43,6 @@ export const VERSIONS = [
     name: 'Skills-built',
     status: 'In progress',
     url: '/v2/',
-    address: 'aws-study-object-20.vercel.app/v2',
     tagline: 'Pick a case, place the services, get a verdict.',
     summary: 'Builds on v1 with Claude front-end skills: draggable cases, a verdict and flash cards.',
     shows: ['Front-end design', 'Interaction design', 'Assessment design'],
@@ -63,7 +67,6 @@ export const VERSIONS = [
     name: 'SCORM and evaluation',
     status: 'First build',
     url: '/v3/',
-    address: 'aws-study-object-20.vercel.app/v3',
     standard: 'SCORM 1.2',
     download: { href: '/downloads/aws-study-v3-scorm12.zip', label: 'Download the SCORM 1.2 package' },
     tagline: 'One case as a SCORM 1.2 module, with a before and after check and a survey.',

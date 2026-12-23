@@ -160,8 +160,7 @@ function Frame({ version }) {
   const set = (n) => setZoom(Math.min(ZOOM.max, Math.max(ZOOM.min, n)))
   return (
     <div className="frame">
-      <div className="frame__bar">
-        <span className="frame__url">{version.address ?? version.url ?? `${version.label} · ${version.status}`}</span>
+      {ours && <div className="frame__bar">
         {version.standard && <span className="frame__tag">{version.standard}</span>}
         {ours && (
           <div className="zoom" role="group" aria-label="Zoom">
@@ -172,7 +171,7 @@ function Frame({ version }) {
             <a href={version.url} target="_blank" rel="noreferrer">Full page</a>
           </div>
         )}
-      </div>
+      </div>}
       {version.url ? (
         <div className="frame__view">
           <iframe
@@ -223,7 +222,7 @@ function FigmaPlan({ version }) {
     <div className="figma">
       <div className="frame">
         <div className="frame__bar" aria-hidden="true">
-                <span className="frame__url">figma.com · View only · The Plan, {version.label}</span>
+                <span className="frame__url">The Plan, {version.label} · View only</span>
         </div>
         <iframe
           className="frame__body figma__body"
@@ -294,6 +293,12 @@ function PlanText({ version }) {
           ))}
         </p>
       </section>
+      {plan.differently && (
+        <section>
+          <h3>What I would do differently</h3>
+          <p>{plan.differently}</p>
+        </section>
+      )}
     </article>
   )
 }
