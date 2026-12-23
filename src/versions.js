@@ -53,12 +53,18 @@ export const VERSIONS = [
     plan: {
       draft: true,
       mindset:
-        'Draft: why the second version moves from prompting to reusable skills and a Figma-led design process.',
+        'v1 showed me that prompting alone can carry an idea a long way. For v2 I wanted a process I could repeat: agree on the design first, use skills built for front-end work, and move learners from reading about AWS to making design decisions.',
       steps: [
-        'Draft: Figma wireframes first, then the build.',
-        'Draft: the scenario format and the grader.',
+        'Planned before building. I mapped the project in Figma with ADDIE for the steps, a version-by-version approach like SAM, and Kirkpatrick levels for evaluation.',
+        'Set the design system first. UI UX Pro Max generated the colors, type, spacing and contrast rules, and Frontend Design shaped the layout and the wording.',
+        'Turned topics into cases. Learners read a business need, drag AWS services onto a canvas and connect them. They get a verdict that explains every choice, including the ones that do not belong.',
+        'Kept the grading in fixed rules, so the same design always gets the same verdict. AI helped build the tool, but it does not score the learner.',
+        'Reviewed each build as a learner would, then changed it: a certification picker, a How to Use guide, smaller navigation, and the colors and structure that already worked in v1.',
       ],
-      outcome: 'Draft: what changed between v1 and v2, and what the skills made repeatable.',
+      outcome:
+        'The skills made good design repeatable, but the direction still came from me: who the learner is, what they need to practice, and when something is not clear enough yet.',
+      differently:
+        'I would put the cases in front of a few learners earlier, and check every answer against AWS documentation before spending time on polish.',
     },
   },
   {
@@ -78,12 +84,19 @@ export const VERSIONS = [
     plan: {
       draft: true,
       mindset:
-        'Draft: why v3 treats the learning object as a standards-compliant module that can be measured.',
+        'A learning tool only helps an organization if it runs in the systems they already use and shows whether people learned. v3 takes the case approach from v2 and rebuilds it as a module that any learning management system supporting SCORM 1.2 should be able to run and report on.',
       steps: [
-        'Draft: the storyboard, the script and the video.',
-        'Draft: the pre and post knowledge check and the survey.',
+        'Kept it separate from v2 and borrowed the design, so the module stays small and has one job.',
+        'Chose SCORM 1.2 because so many learning systems support it.',
+        'Let the learner pick one business case, so the practice feels like work they could be given.',
+        'Built the path around evidence: a check before, a walkthrough, hands-on practice, flash cards, then a check after with 80% to pass.',
+        'Added a new situation to test whether the learning transfers, and a short survey to hear how it landed.',
+        'Planned for access from the start: keyboard use and readable contrast now, with captions and a transcript when the video is added.',
       ],
-      outcome: 'Draft: what the module reports to an LMS, and how its results are read.',
+      outcome:
+        'The before and after checks show learning, and the survey shows reaction. Those are the first two Kirkpatrick levels. Behavior on the job and business results need real learners over time, so I do not claim them here.',
+      differently:
+        'I would test in a real learning system from the first week, and write the video script alongside the check questions so both teach the same decisions.',
     },
   },
 ]

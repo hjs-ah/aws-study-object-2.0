@@ -124,6 +124,7 @@ function Thumb({ version, index, onOpen }) {
       aria-label={`Open ${version.label}: ${version.name}`}
     >
       <span className="thumb__frame">
+        <span className="thumb__zoom">
         {version.url ? (
           <iframe
             className="thumb__iframe"
@@ -138,6 +139,7 @@ function Thumb({ version, index, onOpen }) {
             {version.label}
           </span>
         )}
+        </span>
       </span>
       <span className="thumb__meta">
         <span className="thumb__title">
@@ -266,7 +268,7 @@ function PlanText({ version }) {
     <article className="plan">
       {plan.draft && (
         <p className="draft-banner" role="note">
-          Draft text. The plan for this version has not been written yet.
+          Draft. This text is still being reviewed.
         </p>
       )}
       <h2>The Plan: {version.label}</h2>
@@ -465,7 +467,7 @@ export default function App() {
       {!current && (
         <header className={`hero${cls}`}>
           <p className="eyebrow">Evolving learning with AI</p>
-          <h1>Study Tools for AWS Certs</h1>
+          <h1>Study Tools for AWS</h1>
           <p className="lede">
             Free for all users. The same tool, built three ways: fully prompted, skills-built, and
             standards-compliant.

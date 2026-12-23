@@ -326,10 +326,13 @@ button {
   max-width: 1168px;
   padding: 0 24px;
 }
+.page--home .main {
+  max-width: 1280px;
+}
 .thumbs {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 22px;
+  gap: 20px;
   margin-top: 56px;
 }
 .thumb {
@@ -340,18 +343,38 @@ button {
   padding: 0;
   border: 0;
   background: transparent;
-  transition: transform 0.35s var(--ease);
-}
-.thumb:hover {
-  transform: translateY(-4px);
 }
 .thumb__frame {
   position: relative;
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
+  border: 6px solid var(--color-secondary); /* same light brown as the tag boxes */
   border-radius: var(--radius-ui);
   background: var(--color-muted);
+}
+/* Hover: the picture grows 3% inside its frame and the frame's inner edge glows. Both ease back out. */
+.thumb__zoom {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.5s var(--ease);
+}
+.thumb__frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: inset 0 0 36px 6px rgb(240 160 85 / 0.5);
+  transition: opacity 0.5s var(--ease);
+}
+.thumb:hover .thumb__zoom,
+.thumb:focus-visible .thumb__zoom {
+  transform: scale(1.03);
+}
+.thumb:hover .thumb__frame::after,
+.thumb:focus-visible .thumb__frame::after {
+  opacity: 1;
 }
 .thumb__iframe {
   position: absolute;
