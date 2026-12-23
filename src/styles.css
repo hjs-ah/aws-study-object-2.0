@@ -614,3 +614,73 @@ button {
   margin-right: 6px;
   color: var(--color-foreground);
 }
+
+/* ── Frame zoom and SCORM details ── */
+.frame__bar {
+  flex-wrap: wrap;
+  padding-block: 6px;
+  min-height: 46px;
+}
+.frame__view {
+  height: min(78vh, 860px);
+  overflow: hidden;
+}
+.frame__view .frame__body {
+  height: 100%;
+  transform-origin: 0 0;
+}
+.frame__tag {
+  padding: 1px 8px;
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-card);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 0.82rem;
+}
+.zoom button,
+.zoom a {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-ui);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  font-weight: 600;
+  text-decoration: none;
+}
+.zoom button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.zoom__n {
+  min-width: 56px !important;
+  font-variant-numeric: tabular-nums;
+}
+.zoom input {
+  width: 110px;
+  accent-color: var(--color-accent);
+}
+.frame__foot {
+  padding: 12px 14px;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.9rem;
+}
+.frame__foot a {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+@media (max-width: 620px) {
+  .zoom input {
+    display: none;
+  }
+}

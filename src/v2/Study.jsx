@@ -1,79 +1,22 @@
-// Flash cards, practice questions, trap scenarios and labs for each study area.
+// The study modes: flash cards, scenario questions, architecture traps and labs.
 import { useEffect, useMemo, useState } from 'react'
-import { DOMAINS } from './data/domains.js'
-import { CARDS } from './data/cards.js'
-import { TRAPS } from './data/traps.js'
-import { LABS } from './data/labs.js'
 
-const files = import.meta.glob('./data/questions/*.json', { eager: true, import: 'default' })
-const QUESTIONS = Object.fromEntries(DOMAINS.map((d) => [d.slug, files[`./data/questions/${d.slug}.json`]]))
-const MODES = [
-  ['cards', 'Flash cards'],
-  ['questions', 'Questions'],
-  ['traps', 'Spot the flaw'],
-  ['lab', 'Lab'],
-]
 const DAY = 86400000
 // Days to wait before a card comes back, by how many times in a row it was known
 const WAIT = [0, 1, 3, 7]
-const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0)
 
-export default function Study({ progress, setProgress }) {
-  const [slug, setSlug] = useState('vpc')
-  const [mode, setMode] = useState('cards')
-  const mark = (kind, id, value) =>
-    setProgress((p) => ({ ...p, [kind]: { ...p[kind], [id]: typeof value === 'function' ? value(p[kind]?.[id]) : value } }))
-
-  const score = (s) => {
-    const cards = CARDS[s].filter((c) => progress.cards?.[c.topic]?.level > 0).length
-    const right = QUESTIONS[s].filter((q) => progress.questions?.[q.id]).length
-    const traps = TRAPS[s].filter((t) => progress.traps?.[t.id]).length
-    return pct(cards + right + traps, CARDS[s].length + QUESTIONS[s].length + TRAPS[s].length)
-  }
-
-  return (
-    <main className="study">
-      <nav className="areas" aria-label="Study areas">
-        {DOMAINS.map((d) => {
-          const n = score(d.slug)
-          return (
-            <button key={d.slug} type="button" aria-current={slug === d.slug ? 'true' : undefined} onClick={() => setSlug(d.slug)}>
-              <span>{d.title}</span>
-              <span className="areas__n">{n}%</span>
-              <span className="areas__bar" aria-hidden="true"><i style={{ width: `${n}%` }} /></span>
-            </button>
-          )
-        })}
-        <p className="hint">Progress is saved in this browser only.</p>
-      </nav>
-      <div className="panel">
-        <h1>{DOMAINS.find((d) => d.slug === slug).title}</h1>
-        <div className="modes" role="group" aria-label="Study mode">
-          {MODES.map(([id, name]) => (
-            <button key={id} type="button" aria-pressed={mode === id} onClick={() => setMode(id)}>{name}</button>
-          ))}
-        </div>
-        {mode === 'cards' && <Cards key={slug} cards={CARDS[slug]} seen={progress.cards ?? {}} mark={mark} />}
-        {mode === 'questions' && <Questions key={slug} list={QUESTIONS[slug]} mark={mark} />}
-        {mode === 'traps' && <Traps key={slug} list={TRAPS[slug]} mark={mark} />}
-        {mode === 'lab' && <Lab lab={LABS[slug]} />}
-      </div>
-    </main>
-  )
-}
-
-function Cards({ cards, seen, mark }) {
+export function Cards({ cards, seen, mark }) {
   const isDue = (c) => {
-    const s = seen[c.topic]
+    const s = seen[c.key]
     return !s || Date.now() >= s.at + WAIT[s.level] * DAY
   }
   // The round is fixed when it starts, so answering a card does not reshuffle it
-  const [queue, setQueue] = useState(() => cards.filter(isDue).map((c) => c.topic))
+  const [queue, setQueue] = useState(() => cards.filter(isDue).map((c) => c.key))
   const [flipped, setFlipped] = useState(false)
-  const card = cards.find((c) => c.topic === queue[0])
+  const card = cards.find((c) => c.key === queue[0])
 
   const answer = (knew) => {
-    mark('cards', card.topic, (s) => ({ level: knew ? Math.min((s?.level ?? 0) + 1, WAIT.length - 1) : 0, at: Date.now() }))
+    mark('cards', card.key, (s) => ({ level: knew ? Math.min((s?.level ?? 0) + 1, WAIT.length - 1) : 0, at: Date.now() }))
     setQueue(([first, ...rest]) => (knew ? rest : [...rest, first]))
     setFlipped(false)
   }
@@ -82,7 +25,7 @@ function Cards({ cards, seen, mark }) {
       <div className="done">
         <h2>No cards due</h2>
         <p>Cards you know come back after one, three and then seven days.</p>
-        <button type="button" onClick={() => setQueue(cards.map((c) => c.topic))}>Review all {cards.length} anyway</button>
+        <button type="button" onClick={() => setQueue(cards.map((c) => c.key))}>Review all {cards.length} anyway</button>
       </div>
     )
   return (
@@ -91,7 +34,7 @@ function Cards({ cards, seen, mark }) {
       <button type="button" className={`card${flipped ? ' is-flipped' : ''}`} onClick={() => setFlipped(!flipped)}>
         <span className="card__in">
           <span className="card__face" aria-hidden={flipped}><b>{card.topic}</b><em>What do you need to know for the exam?</em></span>
-          <span className="card__face card__back" aria-hidden={!flipped}><small>{card.topic}</small>{card.text}</span>
+          <span className="card__face card__back" aria-hidden={!flipped}><small>{card.topic}</small><span>{card.text}</span>{card.trap && <span className="card__trap"><b>Watch for: </b>{card.trap}</span>}</span>
         </span>
       </button>
       <div className="row">
@@ -118,12 +61,12 @@ function Pager({ i, n, set, name }) {
   )
 }
 
-function Questions({ list, mark }) {
+export function Questions({ list, mark, trapFor, openTrap }) {
   const [i, setI] = useState(0)
   const [pick, setPick] = useState(null)
   const q = list[i]
   const go = (n) => { setI(n); setPick(null) }
-  const choose = (n) => { if (pick !== null) return; setPick(n); mark('questions', q.id, (was) => was || n === q.correct) }
+  const choose = (n) => { if (pick !== null) return; setPick(n); mark('questions', q.id, n === q.correct) }
   return (
     <div>
       <p className="ask">{q.question}</p>
@@ -141,6 +84,7 @@ function Questions({ list, mark }) {
             <h2 className={pick === q.correct ? 'pass' : 'fail'}>{pick === q.correct ? 'Correct' : 'Not this one'}</h2>
             <p>{q.explanation}</p>
             {q.trap && <p><b>Watch for: </b>{q.trap}</p>}
+            {trapFor?.(q.id) >= 0 && <p><button type="button" className="btn" onClick={() => openTrap(trapFor(q.id))}>Open the related trap</button></p>}
           </div>
         )}
       </div>
@@ -149,8 +93,8 @@ function Questions({ list, mark }) {
   )
 }
 
-function Traps({ list, mark }) {
-  const [i, setI] = useState(0)
+export function Traps({ list, mark, start = 0 }) {
+  const [i, setI] = useState(start)
   const [picked, setPicked] = useState([])
   const [shown, setShown] = useState(false)
   const t = list[i]
@@ -187,7 +131,7 @@ function Traps({ list, mark }) {
   )
 }
 
-function Lab({ lab }) {
+export function Lab({ lab }) {
   return (
     <article className="lab">
       <h2>{lab.title}</h2>

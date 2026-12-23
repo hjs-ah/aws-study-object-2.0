@@ -1,0 +1,52 @@
+/* v3 borrows v2's theme and canvas. This file holds only what the module adds. */
+.m__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 46px; padding: 6px 20px; border-bottom: 1px solid var(--color-border-emphasis); background: var(--color-surface); }
+.m__bar .btn { margin-left: auto; }
+.tag { padding: 2px 8px; border: 1px solid var(--color-accent-border); border-radius: 4px; background: var(--color-accent-dim); color: var(--color-accent-text); font-size: 0.75rem; font-weight: 600; }
+.m__steps { overflow-x: auto; border-bottom: 1px solid var(--color-border-emphasis); background: var(--color-surface); }
+.m__steps ol { display: flex; gap: 4px; padding: 6px 16px; list-style: none; }
+.m__steps button { display: flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--radius-sm); background: none; font-size: 0.78rem; white-space: nowrap; color: var(--color-text-secondary); }
+.m__steps [aria-current] { border-color: var(--color-accent); background: var(--color-accent-dim); color: var(--color-text-primary); font-weight: 600; }
+.m__steps svg { color: var(--color-success); }
+.m__page { max-width: 1080px; margin: 0 auto; padding: 24px 20px 64px; }
+.m__page form, .m__page > .cards, .m__page > .options, .m__page > .explain, .m__page > .lede { max-width: 760px; }
+.m__page h1:focus { outline: none; }
+.m__page .tile { text-align: left; }
+.m__page .row { margin-top: 18px; }
+fieldset { margin: 0 0 14px; padding: 16px; border: 1px solid var(--color-border-emphasis); border-radius: var(--radius-lg); background: var(--color-surface); }
+legend { float: left; width: 100%; margin-bottom: 10px; font-weight: 600; }
+legend + * { clear: both; }
+.opt { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 7px 12px; margin-top: 6px; border: 1px solid var(--color-border-emphasis); border-radius: var(--radius-md); font-size: 0.87rem; cursor: pointer; }
+.opt input { flex: none; width: 16px; height: 16px; accent-color: var(--color-accent); }
+.opt:has(:checked) { border-color: var(--color-accent); background: var(--color-accent-dim); }
+.opt:has(:focus-visible) { outline: 2px solid var(--color-info); outline-offset: 2px; }
+.opt em { font-style: normal; font-weight: 700; margin-left: 6px; }
+.opt.is-right { border-color: var(--color-success); background: var(--color-success-dim); }
+.opt.is-right em { color: var(--color-success); }
+.opt.is-wrong { border-color: var(--color-danger); background: var(--color-danger-dim); }
+.opt.is-wrong em { color: var(--color-danger); }
+fieldset:disabled .opt { cursor: default; }
+.why { margin-top: 10px; font-size: 0.87rem; color: var(--color-text-secondary); }
+.scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.scale .opt { flex-direction: column; justify-content: center; text-align: center; font-size: 0.78rem; line-height: 1.25; }
+.comment { display: grid; gap: 6px; font-weight: 600; }
+.comment textarea { padding: 10px 12px; border: 1px solid var(--color-border-emphasis); border-radius: var(--radius-md); background: var(--color-surface); color: inherit; font: inherit; font-weight: 400; resize: vertical; }
+.note--plain { background: var(--color-surface-raised); color: var(--color-text-primary); }
+.note--good { background: var(--color-success-dim); color: var(--color-success); }
+.walk { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 20px; align-items: start; }
+.canvas--still { height: 460px; }
+.walk__text { display: grid; gap: 12px; }
+.walk__text > div:first-child { display: grid; gap: 8px; min-height: 190px; align-content: start; }
+.page--flush { padding: 0; }
+.bars { display: grid; gap: 10px; max-width: 620px; padding: 18px; border: 1px solid var(--color-border-emphasis); border-radius: var(--radius-lg); background: var(--color-surface); }
+.bars > div { display: grid; grid-template-columns: 130px 1fr 52px; gap: 12px; align-items: center; }
+.bars i { height: 14px; border-radius: 4px; background: var(--color-surface-hover); overflow: hidden; }
+.bars u { display: block; height: 100%; background: var(--color-accent); }
+.bars b { text-align: right; }
+.plain { margin: 16px 0; padding-left: 18px; display: grid; gap: 4px; }
+@media (max-width: 760px) {
+  .walk { grid-template-columns: minmax(0, 1fr); }
+  .walk__text > div:first-child { min-height: 0; }
+  .canvas--still { height: 400px; }
+  .scale { grid-template-columns: 1fr; }
+  .scale .opt { flex-direction: row; justify-content: flex-start; text-align: left; }
+}

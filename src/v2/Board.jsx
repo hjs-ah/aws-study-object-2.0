@@ -2,14 +2,18 @@
 // Every drag action also works by click or tap, and by keyboard.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
-  Archive, ArrowUpRight, Check, Clock, Copy, Database, DoorOpen, Globe, Inbox, KeyRound, Layers,
-  MapPin, Megaphone, Route, Server, Split, Trash2, Waypoints, Zap,
+  Archive, ArrowUpRight, BookOpen, BrainCircuit, Clock, Copy, Database, DoorOpen, Globe, Image, Inbox, KeyRound,
+  Languages, Layers, MapPin, Megaphone, MessageSquare, Route, Server, ShieldCheck, Sparkles, Split, Trash2, Volume2,
+  Waypoints, Zap,
 } from 'lucide-react'
-import { SCENARIOS } from './data/scenarios.js'
 import { grade, solve, zoneAt } from './grade.js'
 
-const ICONS = { Archive, ArrowUpRight, Clock, Copy, Database, DoorOpen, Globe, Inbox, KeyRound, Layers, MapPin, Megaphone, Route, Server, Split, Zap }
+export const ICONS = {
+  Archive, ArrowUpRight, BookOpen, BrainCircuit, Clock, Copy, Database, DoorOpen, Globe, Image, Inbox, KeyRound,
+  Languages, Layers, MapPin, Megaphone, MessageSquare, Route, Server, ShieldCheck, Sparkles, Split, Volume2, Zap,
+}
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
+const nodeSize = (w) => (w < 560 ? { w: 104, h: 48 } : { w: 146, h: 44 })
 const pairKey = (a, b) => [a, b].sort().join('|')
 
 // Where the line from `from` meets the edge of the box around `to`
@@ -21,29 +25,7 @@ function edgePoint(from, to, w, h) {
   return { x: to.x + dx * Math.min(k, 1), y: to.y + dy * Math.min(k, 1) }
 }
 
-export default function Architecture({ progress, setProgress }) {
-  const [index, setIndex] = useState(0)
-  const scenario = SCENARIOS[index]
-  return (
-    <main className="design">
-      <div className="picker" role="group" aria-label="Scenario">
-        {SCENARIOS.map((s, i) => (
-          <button key={s.id} type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>
-            {s.title}
-            {progress.designs?.[s.id] && <Check size={16} aria-label="solved" />}
-          </button>
-        ))}
-      </div>
-      <Board
-        key={scenario.id}
-        scenario={scenario}
-        onPass={() => setProgress((p) => ({ ...p, designs: { ...p.designs, [scenario.id]: true } }))}
-      />
-    </main>
-  )
-}
-
-function Board({ scenario, onPass }) {
+export default function Board({ scenario, onPass }) {
   const [placed, setPlaced] = useState({})
   const [links, setLinks] = useState([])
   const [selected, setSelected] = useState(null) // a part on the canvas
@@ -63,7 +45,7 @@ function Board({ scenario, onPass }) {
     return () => ro.disconnect()
   }, [])
 
-  const node = size.w < 560 ? { w: 104, h: 50 } : { w: 158, h: 48 }
+  const node = nodeSize(size.w)
   const part = (id) => scenario.parts.find((p) => p.id === id)
   const changed = () => setVerdict(null)
 
@@ -163,7 +145,7 @@ function Board({ scenario, onPass }) {
     if (v.pass) onPass()
   }
   useEffect(() => {
-    if (verdict) verdictRef.current?.focus({ preventScroll: window.innerWidth > 1000 })
+    if (verdict) verdictRef.current?.focus({ preventScroll: window.innerWidth > 1180 })
   }, [verdict])
 
   const reset = () => { setPlaced({}); setLinks([]); setSelected(null); setLinkFrom(null); setArmed(null); setVerdict(null); setSay('Canvas cleared.') }
@@ -178,8 +160,8 @@ function Board({ scenario, onPass }) {
 
   return (
     <div className="board" onDragStart={(e) => e.preventDefault()}>
-      <section className="brief" aria-labelledby="brief-h">
-        <h1 id="brief-h">{scenario.title}</h1>
+      <div className="side">
+      <section className="brief" aria-label="The case">
         <p>{scenario.brief}</p>
         <ul>{scenario.needs.map((n) => <li key={n}>{n}</li>)}</ul>
       </section>
@@ -197,13 +179,14 @@ function Board({ scenario, onPass }) {
                 onPointerDown={(e) => startDrag(e, p.id, 'tray')}
                 onClick={() => { setLinkFrom(null); setSelected(null); setArmed(armed === p.id ? null : p.id) }}
               >
-                <Icon size={18} aria-hidden="true" />{p.name}
+                <Icon size={16} aria-hidden="true" />{p.name}
               </button>
             )
           })}
           {tray.length === 0 && <p className="hint">Every service is on the canvas.</p>}
         </div>
       </section>
+      </div>
 
       <section className="stage" aria-label="Canvas">
         <div className="canvas" ref={canvas} onClick={(e) => { if (e.target.dataset.bg) { setSelected(null); setLinkFrom(null) } }}>
@@ -254,7 +237,7 @@ function Board({ scenario, onPass }) {
                   onPointerDown={(e) => startDrag(e, id, 'node')}
                   onClick={() => onNodeClick(id)} onKeyDown={(e) => onNodeKey(e, id)}
                 >
-                  <Icon size={18} aria-hidden="true" /><span>{p.name}</span>
+                  <Icon size={16} aria-hidden="true" /><span>{p.name}</span>
                 </button>
                 <span className="node__handle" title="Drag to another service to connect" onPointerDown={(e) => { e.stopPropagation(); startDrag(e, id, 'link') }} />
               </div>
@@ -306,7 +289,7 @@ function Board({ scenario, onPass }) {
       </section>
 
       {drag?.kind === 'tray' && (
-        <div className="ghostnode" style={{ transform: `translate(${drag.x - 79}px, ${drag.y - 24}px)` }} aria-hidden="true">{part(drag.id).name}</div>
+        <div className="ghostnode" style={{ transform: `translate(${drag.x - 73}px, ${drag.y - 22}px)` }} aria-hidden="true">{part(drag.id).name}</div>
       )}
     </div>
   )
@@ -322,5 +305,44 @@ function Findings({ items, onPick, right }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+// Read-only picture of a design. v3 uses it to walk through a case one part at a time.
+export function Diagram({ scenario, show, active }) {
+  const box = useRef(null)
+  const [size, setSize] = useState({ w: 800, h: 480 })
+  useLayoutEffect(() => {
+    const el = box.current
+    const ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const node = nodeSize(size.w)
+  const { placed, links } = solve(scenario)
+  const px = (id) => ({ x: placed[id].x * size.w, y: placed[id].y * size.h })
+  return (
+    <div className="canvas canvas--still" ref={box}>
+      {scenario.zones.map((z) => <div key={z.id} className="zone"><span className="zone__name">{z.name}</span></div>)}
+      <svg className="links" width={size.w} height={size.h} aria-hidden="true">
+        <defs><marker id="tip-still" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto" className="tip"><path d="M0 0 10 5 0 10z" /></marker></defs>
+        {links.filter(([a, b]) => show.includes(a) && show.includes(b)).map(([a, b]) => {
+          const A = edgePoint(px(b), px(a), node.w, node.h)
+          const B = edgePoint(px(a), px(b), node.w, node.h)
+          return <line key={pairKey(a, b)} x1={A.x} y1={A.y} x2={B.x} y2={B.y} markerEnd="url(#tip-still)" />
+        })}
+      </svg>
+      {show.map((id) => {
+        const p = scenario.parts.find((x) => x.id === id)
+        const Icon = ICONS[p.icon]
+        const at = px(id)
+        return (
+          <div key={id} className={`node node--still${active === id ? ' is-selected' : ''}`}
+            style={{ width: node.w, height: node.h, transform: `translate(${at.x - node.w / 2}px, ${at.y - node.h / 2}px)` }}>
+            <span className="node__body"><Icon size={16} aria-hidden="true" /><span>{p.name}</span></span>
+          </div>
+        )
+      })}
+    </div>
   )
 }

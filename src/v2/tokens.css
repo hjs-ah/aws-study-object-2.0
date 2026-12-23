@@ -1,0 +1,65 @@
+/* v1's color theme, light by default. Muted text is darkened from v1 to meet WCAG AA contrast. */
+:root {
+  --font-display: 'Sora', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --color-accent-text: #a64f05;
+
+  --color-bg: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f0f1f3;
+  --color-surface-hover: #e8eaee;
+  --color-border: rgba(0, 0, 0, 0.08);
+  --color-border-emphasis: rgba(0, 0, 0, 0.15);
+
+  --color-text-primary: #111318;
+  --color-text-secondary: #4a5068;
+  --color-text-muted: #626a80;
+
+  --color-accent: #d97706;
+  --color-accent-dim: rgba(217, 119, 6, 0.10);
+  --color-accent-border: rgba(217, 119, 6, 0.28);
+
+  --color-success: #0d8a56;
+  --color-success-dim: rgba(13, 138, 86, 0.08);
+  --color-danger: #c0392b;
+  --color-danger-dim: rgba(192, 57, 43, 0.08);
+  --color-warning: #b45309;
+  --color-warning-dim: rgba(180, 83, 9, 0.08);
+  --color-info: #1d4ed8;
+  --color-info-dim: rgba(29, 78, 216, 0.08);
+}
+
+[data-theme='dark'] {
+  --color-accent-text: #ffb04d;
+  /* Surface colors */
+  --color-bg: #0d0f12;
+  --color-surface: #13161c;
+  --color-surface-raised: #1a1e26;
+  --color-surface-hover: #1f2430;
+  --color-border: rgba(255, 255, 255, 0.07);
+  --color-border-emphasis: rgba(255, 255, 255, 0.14);
+
+  /* Text */
+  --color-text-primary: #e8eaf0;
+  --color-text-secondary: #b3b8c6;
+  --color-text-muted: #8b91a3;
+
+  /* AWS orange accent — intentional brand tie-in */
+  --color-accent: #ff9900;
+  --color-accent-dim: rgba(255, 153, 0, 0.12);
+  --color-accent-border: rgba(255, 153, 0, 0.3);
+
+  /* Semantic */
+  --color-success: #3ecf8e;
+  --color-success-dim: rgba(62, 207, 142, 0.1);
+  --color-danger: #f06060;
+  --color-danger-dim: rgba(240, 96, 96, 0.1);
+  --color-info: #5b9cf6;
+  --color-info-dim: rgba(91, 156, 246, 0.1);
+  --color-warning: #f59e0b;
+  --color-warning-dim: rgba(245, 158, 11, 0.1);
+
+}

@@ -5,6 +5,7 @@
 export const SCENARIOS = [
   {
     id: 'web-app',
+    cert: 'saa-c03',
     title: 'Web app that survives a zone failure',
     brief: 'Customers use a web app over HTTPS. It has to keep running if one Availability Zone fails.',
     needs: [
@@ -38,6 +39,7 @@ export const SCENARIOS = [
   },
   {
     id: 'orders',
+    cert: 'saa-c03',
     title: 'One order, two teams',
     brief: 'Each new order must reach the inventory system and the analytics system. If one of them is down, the other keeps working and no order is lost.',
     needs: [
@@ -72,6 +74,7 @@ export const SCENARIOS = [
   },
   {
     id: 'private-servers',
+    cert: 'saa-c03',
     title: 'Private servers with safe exits',
     brief: 'Servers in a private subnet need software updates from the internet and files from S3. S3 traffic must stay on the AWS network.',
     needs: [
@@ -100,6 +103,72 @@ export const SCENARIOS = [
       ['nat', 'igw', 'The NAT Gateway reaches the internet through the Internet Gateway.'],
       ['ec2', 'vpce', 'S3 requests take the private route.'],
       ['vpce', 's3', 'The endpoint connects to S3 on the AWS network.'],
+    ],
+  },
+  {
+    id: 'doc-assistant',
+    cert: 'aip-c01',
+    title: 'Answers from company documents',
+    brief: 'Staff want to ask questions in plain language and get answers based on company policies, with no made-up rules.',
+    needs: [
+      'Answers come from current company documents',
+      'Updating a policy does not mean retraining a model',
+      'Unsafe or off-topic requests are blocked',
+    ],
+    zones: [
+      { id: 'ask', name: 'Where staff ask' },
+      { id: 'app', name: 'Application' },
+      { id: 'know', name: 'Company knowledge' },
+      { id: 'model', name: 'Model and safety' },
+    ],
+    parts: [
+      { id: 'ui', name: 'Chat page', icon: 'MessageSquare', zone: 'ask', why: 'Staff type a question here. It never talks to the model directly.' },
+      { id: 'train', name: 'Train a new model', icon: 'BrainCircuit', whyNot: 'Training costs far more and goes out of date with every policy change. Retrieval reads the current documents.' },
+      { id: 'fn', name: 'Lambda function', icon: 'Zap', zone: 'app', why: 'It takes the question, asks the knowledge base for passages, and sends both to the model.' },
+      { id: 's3', name: 'Policies in S3', icon: 'Archive', zone: 'know', why: 'The source documents live here. Update a file and sync, and the answers follow.' },
+      { id: 'rek', name: 'Rekognition', icon: 'Image', whyNot: 'Rekognition analyzes images and video. This job is about text.' },
+      { id: 'kb', name: 'Bedrock Knowledge Base', icon: 'BookOpen', zone: 'know', why: 'It indexes the documents and finds the passages that match a question. This is retrieval augmented generation.' },
+      { id: 'fm', name: 'Foundation model', icon: 'Sparkles', zone: 'model', why: 'It writes the answer from the passages it is given, which lowers the risk of made-up facts.' },
+      { id: 'guard', name: 'Bedrock Guardrails', icon: 'ShieldCheck', zone: 'model', why: 'It checks prompts and answers and blocks denied topics and harmful content.' },
+    ],
+    links: [
+      ['ui', 'fn', 'The question goes to the application first.'],
+      ['fn', 'kb', 'The application asks for matching passages.'],
+      ['s3', 'kb', 'The knowledge base indexes the documents in S3.'],
+      ['fn', 'fm', 'The question and the passages go to the model.'],
+      ['guard', 'fm', 'The guardrail checks what goes in and what comes out.'],
+    ],
+  },
+  {
+    id: 'reviews',
+    cert: 'aip-c01',
+    title: 'Spot unhappy customers early',
+    brief: 'Thousands of written reviews arrive each day. The support team wants an alert when a review is negative. They have no data scientists.',
+    needs: [
+      'Every review gets a sentiment score',
+      'The team hears about negative reviews quickly',
+      'No model to train or host',
+    ],
+    zones: [
+      { id: 'arrive', name: 'Arrive' },
+      { id: 'process', name: 'Process' },
+      { id: 'understand', name: 'Understand' },
+      { id: 'act', name: 'Act' },
+    ],
+    parts: [
+      { id: 's3', name: 'Reviews in S3', icon: 'Archive', zone: 'arrive', why: 'New reviews land here, and each new file can start the process.' },
+      { id: 'custom', name: 'Custom SageMaker model', icon: 'BrainCircuit', whyNot: 'Sentiment is a common task that a managed service already does. A custom model needs data, skills and hosting the team does not have.' },
+      { id: 'fn', name: 'Lambda function', icon: 'Zap', zone: 'process', why: 'It runs for each new file, asks for the sentiment, saves the result and raises the alert.' },
+      { id: 'comp', name: 'Amazon Comprehend', icon: 'Languages', zone: 'understand', why: 'It returns sentiment with a confidence score, with no training needed.' },
+      { id: 'poly', name: 'Amazon Polly', icon: 'Volume2', whyNot: 'Polly turns text into speech. It does not read sentiment.' },
+      { id: 'ddb', name: 'Results in DynamoDB', icon: 'Database', zone: 'act', why: 'It keeps every score so the team can look back at trends.' },
+      { id: 'sns', name: 'SNS alert', icon: 'Megaphone', zone: 'act', why: 'It messages the team when a review scores negative.' },
+    ],
+    links: [
+      ['s3', 'fn', 'A new file starts the function.'],
+      ['fn', 'comp', 'The function asks Comprehend for the sentiment.'],
+      ['fn', 'ddb', 'The function saves the score.'],
+      ['fn', 'sns', 'A negative score triggers the alert.'],
     ],
   },
 ]
