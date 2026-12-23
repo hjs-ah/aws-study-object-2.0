@@ -155,17 +155,17 @@ function Thumb({ version, index, onOpen }) {
 
 const ZOOM = { min: 50, max: 150, step: 10 }
 
-// v2 and v3 are ours, so the frame can zoom them. The page inside gets more or less room, like browser zoom.
+// Every version gets the same bar and frame size. Zoom gives the page inside more or less room, like browser zoom.
 function Frame({ version }) {
   const [zoom, setZoom] = useState(100)
-  const ours = version.url?.startsWith('/')
-  const z = ours ? zoom / 100 : 1
+  const z = zoom / 100
   const set = (n) => setZoom(Math.min(ZOOM.max, Math.max(ZOOM.min, n)))
   return (
     <div className="frame">
-      {ours && <div className="frame__bar">
+      <div className="frame__bar">
         {version.standard && <span className="frame__tag">{version.standard}</span>}
-        {ours && (
+        {version.download && <a className="frame__get" href={version.download.href} download>{version.download.label}</a>}
+        {version.url && (
           <div className="zoom" role="group" aria-label="Zoom">
             <button type="button" aria-label="Zoom out" disabled={zoom <= ZOOM.min} onClick={() => set(zoom - ZOOM.step)}>−</button>
             <input type="range" aria-label="Zoom level" min={ZOOM.min} max={ZOOM.max} step={ZOOM.step} value={zoom} onChange={(e) => set(Number(e.target.value))} />
@@ -174,12 +174,12 @@ function Frame({ version }) {
             <a href={version.url} target="_blank" rel="noreferrer">Full page</a>
           </div>
         )}
-      </div>}
+      </div>
       {version.url ? (
         <div className="frame__view">
           <iframe
             className="frame__body"
-            style={ours ? { width: `${100 / z}%`, height: `${100 / z}%`, transform: `scale(${z})` } : undefined}
+            style={{ width: `${100 / z}%`, height: `${100 / z}%`, transform: `scale(${z})` }}
             src={version.url}
             title={`${version.label}: ${version.name}`}
           />
@@ -190,9 +190,6 @@ function Frame({ version }) {
           <p>{version.name}</p>
           <p className="muted">{version.status}. This version is not built yet.</p>
         </div>
-      )}
-      {version.download && (
-        <p className="frame__foot"><a href={version.download.href} download>{version.download.label}</a> and upload it to any LMS.</p>
       )}
     </div>
   )

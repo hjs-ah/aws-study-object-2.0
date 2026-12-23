@@ -424,6 +424,7 @@ button {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 20px;
+  min-height: 48px; /* so every version's frame starts at the same height */
   margin-bottom: 16px;
 }
 .stage__head .tabs {
@@ -431,7 +432,7 @@ button {
 }
 /* Plain, smaller summary beside the name. Capped so it stays well clear of the tabs */
 .stage__summary {
-  flex: 0 1 36ch;
+  flex: 0 1 48ch;
   min-width: 0;
   margin: 0;
   font-size: 0.85rem;
@@ -689,16 +690,17 @@ button {
   width: 110px;
   accent-color: var(--color-accent);
 }
-.frame__foot {
-  padding: 12px 14px;
-  border-top: 1px solid var(--color-border);
-  font-size: 0.9rem;
-}
-.frame__foot a {
+.frame__get {
   color: var(--color-accent);
+  font-size: 0.82rem;
   font-weight: 600;
 }
 @media (max-width: 620px) {
+  /* keeps the bar to one line; v3 shows its own SCORM tag */
+  .frame__tag,
+  .frame__get {
+    display: none;
+  }
   .zoom input {
     display: none;
   }
