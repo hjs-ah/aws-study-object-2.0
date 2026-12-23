@@ -6,7 +6,9 @@
 .m__steps .m__back { flex: none; margin-left: 16px; border-color: var(--color-border-emphasis); font-weight: 600; color: var(--color-text-primary); }
 .m__steps .m__back svg { color: inherit; }
 .m__steps .m__back:hover { border-color: var(--color-accent); }
-.m__steps ol { overflow-x: auto; display: flex; gap: 4px; padding: 6px 16px; list-style: none; }
+.m__status { min-width: 0; padding: 7px 0 5px 20px; }
+.m__status > b { display: block; padding-left: 11px; font-size: 0.68rem; letter-spacing: 0.1em; color: var(--color-text-muted); }
+.m__steps ol { overflow-x: auto; display: flex; gap: 4px; margin: 0; padding: 2px 16px 2px 0; list-style: none; }
 .m__steps button { display: flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--radius-sm); background: none; font-size: 0.78rem; white-space: nowrap; color: var(--color-text-secondary); }
 .m__steps [aria-current] { border-color: var(--color-accent); background: var(--color-accent-dim); color: var(--color-text-primary); font-weight: 600; }
 .m__steps svg { color: var(--color-success); }
@@ -64,8 +66,8 @@ fieldset:disabled .opt { cursor: default; }
 .open__hero h1:focus { outline: none; }
 .open__hero p { max-width: 540px; margin: 16px auto 0; font-size: 1.05rem; line-height: 1.5; color: #e6ebf5; }
 .open__cases { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; max-width: 1120px; margin: -96px auto 0; padding: 0 24px; }
-.case { display: flex; flex-direction: column; padding: 0; overflow: hidden; text-align: left; border: 1px solid var(--color-border-emphasis); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: 0 10px 28px rgb(11 18 32 / 0.16); transition: border-color 0.2s; }
-.case:hover { border-color: var(--color-accent); }
+.case { display: flex; flex-direction: column; padding: 0; overflow: hidden; text-align: left; border: 0; border-radius: 0; background: var(--color-surface); }
+.case:hover .case__text b { color: var(--color-accent-text); }
 .case__photo { position: relative; display: block; height: 150px; overflow: hidden; }
 .case__photo img { transition: transform 0.5s ease; }
 .case:hover .case__photo img { transform: scale(1.04); }
@@ -89,5 +91,15 @@ fieldset:disabled .opt { cursor: default; }
   .open__cases, .open__path ol { grid-template-columns: minmax(0, 1fr); }
   .open__path ol { gap: 16px; }
   .open__path li + li::after { display: none; }
+  .open__path li { grid-template-columns: 34px 1fr; justify-items: start; column-gap: 14px; row-gap: 0; padding: 0; text-align: left; }
+  .open__path li::before { grid-row: 1 / 3; margin: 0; }
+  .open__cases { padding: 0 16px; }
+  .open__path { padding: 0 20px; }
+  .m__page { padding: 18px 14px 48px; }
+  .m__steps { flex-direction: column; align-items: stretch; }
+  .m__steps .m__back { align-self: flex-start; min-height: 40px; margin: 8px 14px 0; }
+  .m__status { padding: 6px 0 6px 14px; }
+  .m__status > b { padding-left: 0; }
+  .m__steps li button { min-height: 40px; }
 }
-@media (prefers-reduced-motion: reduce) { .case__photo img, .case { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .case__photo img { transition: none; } }

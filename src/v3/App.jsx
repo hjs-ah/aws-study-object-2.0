@@ -21,7 +21,7 @@ function load(saved) {
 }
 
 export default function App({ saved }) {
-  const [all, setAll] = useState(() => load(saved))
+  const [all, setAll] = useState(() => ({ ...load(saved), c: null })) // always open on the case picker
   const [closed, setClosed] = useState(false)
   const theCase = CASES.find((c) => c.id === all.c)
   const st = (theCase && all.k[all.c]) || FRESH
@@ -48,10 +48,12 @@ export default function App({ saved }) {
   useEffect(() => {
     if (first.current) { first.current = false; return }
     window.scrollTo(0, 0)
+    const now = document.querySelector('.m__steps [aria-current]')
+    if (now) now.closest('ol').scrollLeft = now.offsetLeft - now.closest('ol').offsetLeft - 40
     top.current?.querySelector('h1')?.focus()
   }, [step, all.c])
 
-  if (closed) return <main className="m__page"><h1>Your progress is saved</h1><p className="lede">You can close this window. The module opens where you left off.</p></main>
+  if (closed) return <main className="m__page"><h1>Your progress is saved</h1><p className="lede">You can close this window. Next time, choose Continue on your case to pick up where you left off.</p></main>
 
   return (
     <div className="m">
@@ -63,7 +65,9 @@ export default function App({ saved }) {
       {theCase && (
         <nav className="m__steps" aria-label="Module steps">
           <button type="button" className="m__back" onClick={cases}><ArrowLeft size={14} aria-hidden="true" />All cases</button>
-          <ol>
+          <div className="m__status">
+          <b id="status">STATUS</b>
+          <ol aria-labelledby="status">
             {STEPS.map(([id, name], i) => (
               <li key={id}>
                 <button type="button" disabled={i > st.far} aria-current={i === st.s ? 'step' : undefined} onClick={() => go(i)}>
@@ -72,6 +76,7 @@ export default function App({ saved }) {
               </li>
             ))}
           </ol>
+          </div>
         </nav>
       )}
       <main className={theCase ? 'm__page' : 'open'} ref={top} key={`${all.c}/${step}`}>
