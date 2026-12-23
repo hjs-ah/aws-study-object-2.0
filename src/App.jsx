@@ -128,6 +128,7 @@ function Thumb({ version, index, onOpen }) {
         {version.url ? (
           <iframe
             className="thumb__iframe"
+            scrolling="no"
             src={version.url}
             title=""
             tabIndex={-1}
