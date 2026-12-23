@@ -471,8 +471,9 @@ export default function App() {
 
       <Nav active={current} onSelect={open} onHome={home} wrapRef={navRef} />
       <p ref={curatedRef} className="curated">
-        Curated by Antone Holmes
+        Developed by Antone Holmes
       </p>
+      <p className="bestview">Best experienced on a desktop or laptop.</p>
 
       <main id="main" className="main">
         {!current && (

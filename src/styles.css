@@ -281,6 +281,15 @@ button {
   animation: blurIn 0.9s var(--ease) 0.3s backwards;
 }
 
+.bestview {
+  margin-top: 6px;
+  padding: 0 24px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--color-muted-foreground);
+  animation: blurIn 0.9s var(--ease) 0.3s backwards;
+}
+
 /* ── Built with ─────────────────────────────────────────── */
 .built {
   margin-top: 22px;
