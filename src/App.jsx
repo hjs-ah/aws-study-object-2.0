@@ -154,7 +154,7 @@ function Frame({ version }) {
   return (
     <div className="frame">
       <div className="frame__bar" aria-hidden="true">
-        <span className="frame__url">{version.url ?? `${version.label} · ${version.status}`}</span>
+        <span className="frame__url">{version.address ?? version.url ?? `${version.label} · ${version.status}`}</span>
       </div>
       {version.url ? (
         <iframe
@@ -170,6 +170,25 @@ function Frame({ version }) {
         </div>
       )}
     </div>
+  )
+}
+
+function Skills({ version }) {
+  return (
+    <section className="skills" aria-label={`Claude skills used in ${version.label}`}>
+      <h2>Claude skills used</h2>
+      {version.skills.length ? (
+        <ul>
+          {version.skills.map((s) => (
+            <li key={s.name}>
+              <b>{s.name}</b> {s.use}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>{version.skillsNote}</p>
+      )}
+    </section>
   )
 }
 
@@ -472,6 +491,7 @@ export default function App() {
               </div>
             </div>
             {view === 'build' ? <Frame version={version} /> : <Plan version={version} />}
+            <Skills version={version} />
           </section>
         )}
       </main>

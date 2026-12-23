@@ -19,6 +19,8 @@ export const VERSIONS = [
     url: 'https://aws-study-object.vercel.app/',
     tagline: 'What prompting alone produced.',
     shows: ['Prompting', 'Rapid prototyping', 'Content modeling'],
+    skills: [],
+    skillsNote: 'None. This version came from prompts alone.',
     plan: {
       draft: true,
       mindset:
@@ -35,10 +37,15 @@ export const VERSIONS = [
     label: 'v2',
     name: 'Skills-built',
     status: 'In progress',
-    url: null,
+    url: '/v2/',
+    address: 'aws-study-object-20.vercel.app/v2',
     tagline: 'Pick a scenario, place the nodes, get a verdict.',
     summary: 'Builds on v1 with Claude front-end skills: scenarios, node placement and a verdict.',
     shows: ['Front-end design', 'Interaction design', 'Assessment design'],
+    skills: [
+      { name: 'UI UX Pro Max', use: 'Generated the design system: colors, type, spacing and contrast rules.' },
+      { name: 'Frontend Design', use: 'Shaped the layout, the draggable canvas and the wording.' },
+    ],
     plan: {
       draft: true,
       mindset:
@@ -59,6 +66,8 @@ export const VERSIONS = [
     tagline: 'A standards-compliant, accessible module with a survey and a knowledge check.',
     summary: 'Takes v2 to a SCORM, accessible module with video, a survey and a knowledge check.',
     shows: ['SCORM', 'Accessibility', 'Learning evaluation'],
+    skills: [],
+    skillsNote: 'Not chosen yet. v3 is still in planning.',
     plan: {
       draft: true,
       mindset:
